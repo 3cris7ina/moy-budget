@@ -100,13 +100,14 @@ input{font-size:16px}
 <div style="background:linear-gradient(160deg,rgba(255,255,255,.97) 0%,rgba(250,252,254,.88) 100%);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:16px;font-weight:600">Лимиты</h2><button onClick="{{go.cats}}" style="font-size:13px;color:#2A6F8A;font-weight:500;height:32px">Все</button></div>
 <sc-if value="{{noTop}}"><div style="font-size:14px;line-height:20px;color:#5A6A72">Лимит появится сам, когда добавите первую трату в категорию. Сначала — где ещё можно тратить</div></sc-if>
+<sc-if value="{{hasTop}}"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.02em;color:#5A6A72;padding:0 0 0 52px"><span>Категория</span><span>Осталось</span></div></sc-if>
 <sc-for list="{{topCats}}" as="c" data-h="4">
 <div style="display:flex;align-items:center;gap:12px">
 <span style="width:40px;height:40px;border-radius:12px;background:{{c.tint}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{c.icon}}" alt="" width="22" height="22" style="display:block"></span>
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
-<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{c.name}}</span><span style="font-size:15px;font-weight:700;color:{{c.topColor}};white-space:nowrap">{{c.status}}</span></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{c.name}}</span><span style="font-size:15px;font-weight:700;color:{{c.topColor}};white-space:nowrap">{{c.leftShow}}</span></div>
 <div style="height:6px;border-radius:3px;background:#E3EDF2;overflow:hidden"><div style="height:6px;border-radius:3px;width:{{c.pct}}%;background:{{c.bar}}"></div></div>
-<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#5A6A72"><span>потрачено {{c.spentText}}</span><span>лимит {{c.limitText}}</span></div>
+<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#5A6A72"><span>траты {{c.spentText}}</span><span>лимит {{c.limitText}}</span></div>
 </div>
 </div>
 </sc-for>
@@ -230,13 +231,14 @@ input{font-size:16px}
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A6F8A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{gr.rot}}deg);transition:transform .15s"><path d="M9 5l7 7-7 7"></path></svg>
 </button>
 <sc-if value="{{gr.open}}">
+<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.02em;color:#5A6A72;padding:4px 16px 0 68px"><span>Категория</span><span>Осталось</span></div>
 <sc-for list="{{gr.items}}" as="c">
 <button onClick="{{c.open}}" style="background:linear-gradient(160deg,rgba(255,255,255,.97) 0%,rgba(250,252,254,.88) 100%);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box">
 <span style="width:40px;height:40px;border-radius:12px;background:{{c.tint}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{c.icon}}" alt="" width="22" height="22" style="display:block"></span>
 <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
-<span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%"><span style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{c.name}}</span><span style="font-size:15px;font-weight:700;color:{{c.topColor}};white-space:nowrap">{{c.status}}</span></span>
+<span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%"><span style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{c.name}}</span><span style="font-size:15px;font-weight:700;color:{{c.topColor}};white-space:nowrap">{{c.leftShow}}</span></span>
 <span style="display:block;width:100%;height:6px;border-radius:3px;background:#E3EDF2;overflow:hidden"><span style="display:block;height:6px;border-radius:3px;width:{{c.pct}}%;background:{{c.bar}}"></span></span>
-<span style="display:flex;justify-content:space-between;gap:8px;width:100%;font-size:12px;color:#5A6A72"><span>потрачено {{c.spentText}}</span><span>лимит {{c.limitText}}</span></span>
+<span style="display:flex;justify-content:space-between;gap:8px;width:100%;font-size:12px;color:#5A6A72"><span>траты {{c.spentText}}</span><span>лимит {{c.limitText}}</span></span>
 </span>
 </button>
 </sc-for>
@@ -340,6 +342,6 @@ input{font-size:16px}
 </sc-if>
 </div>
 </template>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

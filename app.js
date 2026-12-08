@@ -295,7 +295,7 @@ App.prototype.stats = function (key) {
     return {
       name: c.name, icon: ICON(c.icon), tint: tint(c.icon), spentVal: sp, limitVal: lim, ratio: ratio, over: over,
       spentText: rub(sp), limitText: lim > 0 ? rub(lim) : '—', pct: lim > 0 ? Math.min(100, Math.round(ratio * 100)) : (sp > 0 ? 100 : 0),
-      bar: bar, status: status, statusColor: color, topColor: lim <= 0 ? '#5A6A72' : over ? '#A8473C' : ratio >= 0.8 ? '#8A5300' : '#1D2A30',
+      bar: bar, status: status, statusColor: color, leftShow: lim <= 0 ? '—' : over ? '−' + rub(sp - lim) : rub(lim - sp), topColor: lim <= 0 ? '#5A6A72' : over ? '#A8473C' : ratio >= 0.8 ? '#8A5300' : '#1D2A30',
       group: c.group || 'opt', left: lim > 0 ? lim - sp : 0,
       open: function () { self.go('catForm', { back: 'cats', catDraft: { name: c.name, limit: lim > 0 ? String(lim) : '', editing: c.name, icon: c.icon, group: c.group || 'opt' } }); }
     };
@@ -372,7 +372,7 @@ App.prototype.renderVals = function () {
     var on = !!(s.openGroups || {})[g];
     var sp = items.reduce(function (a, c) { return a + c.spentVal; }, 0), lim = items.reduce(function (a, c) { return a + (c.limitVal > 0 ? c.limitVal : 0); }, 0);
     return { title: GT[g], count: String(items.length), items: items, open: on, rot: on ? 90 : 0, border: on ? '#6BB3CE' : 'transparent',
-      sub: 'потрачено ' + rub(sp) + (lim ? ' из ' + rub(lim) : ''),
+      sub: 'траты ' + rub(sp) + (lim ? ' из ' + rub(lim) : ''),
       toggle: function () { var og = Object.assign({}, self.state.openGroups); og[g] = !og[g]; self.setState({ openGroups: og }); } };
   });
   var MON_ACC = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
@@ -393,7 +393,7 @@ App.prototype.renderVals = function () {
       avgDay: rub(dom ? sumDays / dom : 0), limits: rub(limSum),
       overCount: overCount ? overCount + ' из ' + cs.cats.filter(function (c) { return c.limitVal > 0; }).length : 'нет', overColor: overCount ? '#A8473C' : '#2E7D5B'
     },
-    topCats: topCats, groupsCat: groupsCat, helloBtn: s.ready ? 'Начать' : 'Загружаю…', noTop: topCats.length === 0, noRecent: s.ops.length === 0, allCats: cs.cats.slice().sort(function (a, b) { return b.spentVal - a.spentVal; }),
+    topCats: topCats, groupsCat: groupsCat, helloBtn: s.ready ? 'Начать' : 'Загружаю…', noTop: topCats.length === 0, hasTop: topCats.length > 0, noRecent: s.ops.length === 0, allCats: cs.cats.slice().sort(function (a, b) { return b.spentVal - a.spentVal; }),
     recent: sorted.slice(0, 5).map(view), groups: groups, noOps: groups.length === 0,
     filters: [seg(s.filter, 'all', 'Все', function () { self.setState({ filter: 'all' }); }), seg(s.filter, 'exp', 'Расходы', function () { self.setState({ filter: 'exp' }); }), seg(s.filter, 'inc', 'Доходы', function () { self.setState({ filter: 'inc' }); })],
     types: [seg(s.draft.type, 'exp', 'Расход', function () { self.setDraft('type', 'exp'); schedule(); }), seg(s.draft.type, 'inc', 'Доход', function () { self.setDraft('type', 'inc'); schedule(); })],
