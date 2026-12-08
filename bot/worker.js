@@ -1,10 +1,11 @@
 // Кошелёчек — бот для Cloudflare Workers (бесплатно).
 // • /start — альбом из 9 карточек и кнопка «Открыть Кошелёчек»
 // • /myid  — показывает ваш Telegram ID
-// • /stats — статистика (только для владельца, ID в переменной OWNER_ID)
+// • /stats — статистика только для владельца: им становится тот, кто первым отправит /stats
+//   (или задайте ID вручную в переменной OWNER_ID)
 // Настройки воркера:
 //   BOT_TOKEN — Secret, токен от @BotFather
-//   OWNER_ID  — Text, ваш ID из /myid
+//   OWNER_ID  — необязательно, Text, ID владельца из /myid
 //   STATS     — привязка (binding) к KV-хранилищу для статистики
 // После первого деплоя один раз откройте https://<адрес воркера>/setup
 
@@ -122,8 +123,13 @@ export default {
       return new Response('ok');
     }
     if (text === '/stats') {
-      const isOwner = env.OWNER_ID && String(from.id) === String(env.OWNER_ID).trim();
-      if (isOwner) await tg(env, 'sendMessage', { chat_id, text: await stats(env) });
+      let owner = env.OWNER_ID ? String(env.OWNER_ID).trim() : (env.STATS ? await env.STATS.get('owner') : null);
+      let claimed = false;
+      if (!owner && env.STATS) { owner = String(from.id); await env.STATS.put('owner', owner); claimed = true; }
+      if (owner && String(from.id) === owner) {
+        if (claimed) await tg(env, 'sendMessage', { chat_id, text: 'Ты владелец Кошелёчка — /stats теперь отвечает только тебе.' });
+        await tg(env, 'sendMessage', { chat_id, text: await stats(env) });
+      }
       else await tg(env, 'sendMessage', { chat_id, text: 'Нажми кнопку, чтобы открыть Кошелёчек 🐷', reply_markup: OPEN });
       return new Response('ok');
     }
