@@ -295,7 +295,7 @@ App.prototype.stats = function (key) {
     return {
       name: c.name, icon: ICON(c.icon), tint: tint(c.icon), spentVal: sp, limitVal: lim, ratio: ratio, over: over,
       spentText: rub(sp), limitText: lim > 0 ? rub(lim) : '—', pct: lim > 0 ? Math.min(100, Math.round(ratio * 100)) : (sp > 0 ? 100 : 0),
-      bar: bar, status: status, statusColor: color,
+      bar: bar, status: status, statusColor: color, topColor: lim <= 0 ? '#5A6A72' : over ? '#A8473C' : ratio >= 0.8 ? '#8A5300' : '#1D2A30',
       group: c.group || 'opt', left: lim > 0 ? lim - sp : 0,
       open: function () { self.go('catForm', { back: 'cats', catDraft: { name: c.name, limit: lim > 0 ? String(lim) : '', editing: c.name, icon: c.icon, group: c.group || 'opt' } }); }
     };
