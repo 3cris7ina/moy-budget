@@ -24,6 +24,13 @@
    - один раз открыть в браузере `https://<адрес воркера>/setup` — появится «Готово! Бот подключён».
    (Когда откроется Telegram Serverless, можно вместо этого вставить `bot/serverless-message.js` в BotFather → Serverless → Handlers → message.)
 
+## Статистика: команда /stats
+Бот отвечает на `/stats` только владельцу. Нужно в настройках воркера:
+- **KV**: Storage & databases → KV → Create → `koshelechek-stats`; затем воркер → Settings → Bindings → Add binding → KV namespace → имя `STATS`, выбрать `koshelechek-stats`.
+- **OWNER_ID**: напишите боту `/myid`, затем воркер → Settings → Variables and Secrets → Add → Key `OWNER_ID`, Value — этот номер (без Secret).
+
+Приложение отправляет только отметки «открыл», «ввёл зарплату», «добавил трату», «создал категорию» (подпись Telegram проверяется). Суммы и описания не отправляются.
+
 ## Что дальше
 - Выгрузка в Excel (сейчас кнопка показывает «появится в следующей версии»).
 - Аналитика событий (имена событий — на карте переходов в макете).

@@ -19,6 +19,14 @@ setHeight();
 window.addEventListener('resize', setHeight);
 if (tg && tg.onEvent) tg.onEvent('viewportChanged', setHeight);
 function haptic(kind) { try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(kind); } catch (e) {} }
+/* Анонимная статистика: только отметки «открыл», «ввёл зарплату», «добавил трату», «создал категорию».
+   Суммы, категории и описания не отправляются. Подпись Telegram проверяется на стороне бота. */
+var STATS_URL = 'https://koshelechek.onigami4ka.workers.dev/event';
+var sentEv = {};
+function trackEv(ev) {
+  if (!inTelegram || sentEv[ev]) return; sentEv[ev] = 1;
+  try { fetch(STATS_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ ev: ev, initData: tg.initData }) }); } catch (e) {}
+}
 var USER_NAME = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || 'друг';
 
 /* ---------- Хранилище: облако Telegram (у каждого пользователя своё), вне Telegram — браузер ---------- */
@@ -177,7 +185,7 @@ App.prototype.saveOp = function () {
   var s = this.state, d = s.draft, amt = parse(d.amount);
   if (!(amt > 0)) { haptic('error'); this.setState({ error: 'Введите сумму больше нуля' }); return; }
   var op = { id: s.nextId, date: d.date || isoDate(today()), type: d.type, cat: d.type === 'exp' ? d.cat : 'Доход', desc: (d.desc || '').trim() || (d.type === 'exp' ? d.cat : 'Доход'), amt: amt };
-  haptic('success');
+  haptic('success'); trackEv('op');
   var self = this;
   this.go(s.back === 'add' ? 'home' : s.back, { ops: s.ops.concat([op]), nextId: s.nextId + 1, toast: (op.type === 'exp' ? 'Расход ' : 'Доход ') + rub(amt) + ' сохранён', undoId: op.id });
   this.persist();
@@ -186,7 +194,7 @@ App.prototype.saveOp = function () {
 App.prototype.saveSalary = function () {
   var v = parse(this.state.salaryDraft); if (!(v >= 0)) { haptic('error'); return; }
   var sal = Object.assign({}, this.state.salaries); sal[monthKey(today())] = v;
-  haptic('success');
+  haptic('success'); trackEv('salary');
   this.commit({ salaries: sal, salaryDraft: num(v), salarySaved: true });
 };
 App.prototype.saveCat = function () {
@@ -199,7 +207,7 @@ App.prototype.saveCat = function () {
   if (d.editing) {
     cats = s.cats.map(function (c) { return c.name === d.editing ? { name: name, limit: limit, icon: d.icon || 'tag' } : c; });
     ops = s.ops.map(function (o) { return o.cat === d.editing ? Object.assign({}, o, { cat: name }) : o; });
-  } else cats = s.cats.concat([{ name: name, limit: limit, icon: d.icon || 'tag' }]);
+  } else { cats = s.cats.concat([{ name: name, limit: limit, icon: d.icon || 'tag' }]); trackEv('cat'); }
   haptic('success');
   if (s.back === 'add') this.go('add', { cats: cats, ops: ops, back: 'home', draft: Object.assign({}, s.draft, { cat: name }) });
   else this.go('cats', { cats: cats, ops: ops });
@@ -368,6 +376,7 @@ document.addEventListener('DOMContentLoaded', function () {
   rootEl = document.getElementById('app');
   app = new App();
   render();
+  trackEv('open');
   store.load(function (d) { app.loaded(d); });
 });
 })();
