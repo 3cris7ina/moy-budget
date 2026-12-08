@@ -1,4 +1,6 @@
-# Мой бюджет — Telegram Mini App
+# Кошелёчек — Telegram Mini App
+
+Бот: [@buudgetik_bot](https://t.me/buudgetik_bot) · Приложение: https://3cris7ina.github.io/moy-budget/
 
 Приложение для учёта бюджета внутри Telegram: зарплата и другие доходы, расходы по категориям с лимитами, итоги месяца и архив прошлых месяцев.
 
