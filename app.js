@@ -1,4 +1,4 @@
-/* Мой бюджет — Telegram Mini App.
+/* Кошелёчек — Telegram Mini App.
    Шаблон экранов лежит в <template id="tpl">, этот файл: движок шаблона, хранилище и логика. */
 (function () {
 'use strict';
