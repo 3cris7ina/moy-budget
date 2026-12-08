@@ -17,11 +17,12 @@
    - `/mybots` → ваш бот → **Bot Settings → Menu Button** → вставьте адрес сайта, название кнопки «Открыть».
    - `/mybots` → ваш бот → **Bot Settings → Configure Mini App → Enable Mini App** → тот же адрес. Тогда в профиле бота появится кнопка запуска.
    - `/setdescription` → текст, который человек видит до нажатия «Старт», например: «Привет! Я помогу вести бюджет: траты, лимиты по категориям и итоги месяца. Нажми «Старт», а потом «Открыть».»
-3. **Приветствие с кнопкой «Запустить» (по желанию).** Нужен работающий бот — `bot/worker.js`:
-   - зарегистрируйтесь на cloudflare.com → Workers & Pages → Create → Worker → вставьте код из `bot/worker.js` → Deploy;
-   - Settings → Variables: `APP_URL` = адрес сайта; Secrets: `BOT_TOKEN` = токен бота, `WEBHOOK_SECRET` = любая длинная строка из букв и цифр;
-   - откройте в браузере (подставив свои значения):
-     `https://api.telegram.org/bot<ТОКЕН>/setWebhook?url=<адрес воркера>&secret_token=<WEBHOOK_SECRET>`
+3. **Приветствие после /start (9 карточек + кнопка).** Код — `bot/worker.js`, работает на бесплатном Cloudflare Workers:
+   - cloudflare.com → зарегистрироваться → Workers & Pages → Create → Worker → назвать `koshelechek` → Deploy;
+   - Edit code → заменить весь код на `bot/worker.js` → Deploy;
+   - Settings → Variables and Secrets → Add → тип Secret, имя `BOT_TOKEN`, значение — токен бота → Deploy;
+   - один раз открыть в браузере `https://<адрес воркера>/setup` — появится «Готово! Бот подключён».
+   (Когда откроется Telegram Serverless, можно вместо этого вставить `bot/serverless-message.js` в BotFather → Serverless → Handlers → message.)
 
 ## Что дальше
 - Выгрузка в Excel (сейчас кнопка показывает «появится в следующей версии»).
