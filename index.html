@@ -19,6 +19,8 @@ input:focus,button:focus-visible{outline:2px solid #3C88A6;outline-offset:2px}
 button{transition:transform .08s ease,filter .12s ease,background-color .12s ease;-webkit-tap-highlight-color:transparent}
 button:active{transform:scale(.96);filter:brightness(.93)}
 input:focus{border-color:#6BB3CE !important}
+.date-in::-webkit-date-and-time-value{text-align:right}
+.date-in::-webkit-datetime-edit{justify-content:flex-end}
 @keyframes tw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
 .star{animation:tw 2.6s ease-in-out infinite}
 #app{min-height:var(--app-h,100vh)}
@@ -78,7 +80,7 @@ input{font-size:16px}
 <div style="font-size:14px;color:#D5E7EF">Остаётся на счету</div>
 <div style="font-size:38px;font-weight:700;letter-spacing:-0.02em;line-height:1.1">{{t.left}}</div>
 <div style="height:8px;border-radius:4px;background:#45738A;overflow:hidden"><div style="height:8px;border-radius:4px;background:#B8E1EF;width:{{t.spentPct}}%"></div></div>
-<div style="display:flex;justify-content:space-between;font-size:13px;color:#D5E7EF"><span>Потрачено {{t.spentPctText}} дохода</span></div>
+<div style="display:flex;justify-content:space-between;font-size:13px;color:#D5E7EF"><span>Потрачено {{t.spentPctText}} твоих денежек</span></div>
 </div>
 
 <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px">
@@ -176,7 +178,7 @@ input{font-size:16px}
 <div style="background:linear-gradient(160deg,rgba(255,255,255,.97) 0%,rgba(250,252,254,.88) 100%);border-radius:16px;padding:0 16px">
 <label style="display:flex;flex-direction:column;gap:4px;padding:14px 0;border-bottom:1px solid #EAF1F4"><span style="font-size:13px;color:#5A6A72">Сумма, ₽</span><input value="{{draft.amount}}" onChange="{{on.amount}}" inputmode="decimal" placeholder="0" style="border:0;padding:0;font-size:34px;font-weight:700;width:100%;background:transparent;outline:none"></label>
 <label style="display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid #EAF1F4"><span style="font-size:13px;color:#5A6A72">Комментарий</span><input value="{{draft.desc}}" onChange="{{on.desc}}" placeholder="Если нужно пояснение" style="border:0;padding:4px 0;font-size:16px;outline:none;background:transparent"></label>
-<label style="display:flex;flex-direction:column;gap:2px;padding:12px 0"><span style="font-size:13px;color:#5A6A72">Дата</span><input type="date" value="{{draft.date}}" onChange="{{on.date}}" style="border:0;padding:4px 0;font-size:16px;outline:none;background:transparent"></label>
+<label style="display:flex;align-items:center;gap:16px;padding:14px 0"><span style="font-size:15px;color:#5A6A72;flex-shrink:0">Дата</span><input class="date-in" type="date" value="{{draft.date}}" onChange="{{on.date}}" style="flex:1;min-width:0;border:0;padding:4px 0;font-size:16px;font-weight:500;outline:none;background:transparent;text-align:right"></label>
 </div>
 <sc-if value="{{error}}" data-h="{{ false }}"><div style="font-size:13px;color:#A8473C;padding:0 4px">{{error}}</div></sc-if>
 <sc-if value="{{isExp}}" data-h="{{ true }}">
@@ -342,6 +344,6 @@ input{font-size:16px}
 </sc-if>
 </div>
 </template>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
