@@ -242,7 +242,7 @@ App.prototype.setCatDraft = function (k, v) { var d = Object.assign({}, this.sta
 App.prototype.saveOp = function () {
   var s = this.state, d = s.draft, amt = parse(d.amount);
   if (!(amt > 0)) { haptic('error'); this.setState({ error: 'Введите сумму больше нуля' }); return; }
-  var op = { id: s.nextId, date: d.date || isoDate(today()), type: d.type, cat: d.type === 'exp' ? d.cat : 'Доход', desc: (d.desc || '').trim() || (d.type === 'exp' ? d.cat : 'Доход'), amt: amt };
+  var op = { id: s.nextId, date: d.date || isoDate(today()), type: d.type, cat: d.type === 'exp' ? d.cat : 'Доход', desc: (d.desc || '').trim(), amt: amt };
   haptic('success'); trackEv('op');
   var self = this, cats = s.cats, autoLim = false;
   if (op.type === 'exp') cats = s.cats.map(function (c) { if (c.name === op.cat && !(c.limit > 0)) { autoLim = true; return Object.assign({}, c, { limit: amt }); } return c; });
@@ -313,10 +313,12 @@ App.prototype.renderVals = function () {
 
   var catIcon = {}; s.cats.forEach(function (c) { catIcon[c.name] = c.icon; });
   function view(o, i) {
-    var isInc = o.type === 'inc', title = isInc ? (o.desc || 'Доход') : o.cat;
+    var isInc = o.type === 'inc', note = (o.desc || '').trim();
+    if (note === o.cat || note === 'Доход') note = '';
+    var title = isInc ? (note || 'Доход') : o.cat;
     var short = new Date(o.date + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
     return {
-      title: title, desc: isInc ? 'Доход' : o.desc, short: short, sub: (isInc ? 'Доход' : o.desc) + ' · ' + short,
+      title: title, desc: isInc ? '' : note, short: short, sub: (isInc || !note) ? short : note + ' · ' + short,
       avatarBg: isInc ? '#DDF1EC' : tint(catIcon[o.cat] || 'tag'), icon: isInc ? ICON('income') : ICON(catIcon[o.cat]),
       amtText: (isInc ? '+' : '−') + rub(o.amt), amtColor: isInc ? '#2E7D5B' : '#1D2A30', border: i === 0 ? '0' : '1px solid #EAF1F4',
       remove: function () { self.commit({ ops: self.state.ops.filter(function (x) { return x.id !== o.id; }) }); }
