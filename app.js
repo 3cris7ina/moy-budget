@@ -381,7 +381,7 @@ App.prototype.renderVals = function () {
     chrome: { header: false, tabs: inApp, pad: inApp ? '16px 16px 24px' : '0' },
     userName: USER_NAME,
     dateLine: 'Сегодня, ' + now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }),
-    monthTitle: monthLabel(cur), monthAcc: MON_ACC[now.getMonth()],
+    monthTitle: monthLabel(cur), todayTitle: now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*г\.?$/, ''), monthAcc: MON_ACC[now.getMonth()],
     t: {
       income: rub(st.income), spent: rub(st.spent), left: rub(st.left), extra: rub(cs.extra),
       spentPct: st.income > 0 ? Math.min(100, Math.round(st.spent / st.income * 100)) : (st.spent > 0 ? 100 : 0),

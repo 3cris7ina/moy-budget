@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-html,body{margin:0;background:#EEF5F8;overscroll-behavior:none}
+html,body{margin:0;background:#EAF3F8;overscroll-behavior:none}
 body{margin:0}
 a{color:#2A6F8A}a:hover{color:#1D5269}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left}
@@ -29,7 +29,7 @@ input{font-size:16px}
 <body>
 <div id="app"></div>
 <template id="tpl">
-<div style="position:relative;width:100%;max-width:560px;margin:0 auto;height:var(--app-h,100vh);display:flex;flex-direction:column;background:#EEF5F8;font-family:Inter,system-ui,sans-serif;color:#1D2A30;overflow:hidden">
+<div style="position:relative;width:100%;max-width:560px;margin:0 auto;height:var(--app-h,100vh);display:flex;flex-direction:column;background:linear-gradient(180deg,#F4FAFD 0%,#EAF3F8 55%,#E4EFF5 100%);font-family:Inter,system-ui,sans-serif;color:#1D2A30;overflow:hidden">
 
 <sc-if value="{{chrome.header}}" data-h="{{ true }}">
 <div style="height:52px;flex-shrink:0;background:#FFFFFF;border-bottom:1px solid #DCE7EC;display:flex;align-items:center;justify-content:space-between;padding:0 8px">
@@ -46,7 +46,7 @@ input{font-size:16px}
 
 
 <sc-if value="{{scr.hello}}" data-h="{{ false }}">
-<button onClick="{{go.home}}" style="position:relative;display:block;width:100%;height:100%;min-height:560px;background:#EEF5F8;overflow:hidden;text-align:center">
+<button onClick="{{go.home}}" style="position:relative;display:block;width:100%;height:100%;min-height:560px;background:radial-gradient(120% 80% at 50% 30%,#FFFFFF 0%,#EDF6FA 45%,#E1EEF5 100%);overflow:hidden;text-align:center">
 <svg class="star" width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;left:96px;top:140px;animation-delay:0s"><path d="M12 1.5C12.7 8.6 15.4 11.3 22.5 12C15.4 12.7 12.7 15.4 12 22.5C11.3 15.4 8.6 12.7 1.5 12C8.6 11.3 11.3 8.6 12 1.5Z" fill="#F2C879"></path></svg>
 <svg class="star" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;left:300px;top:120px;animation-delay:0.6s"><path d="M12 1.5C12.7 8.6 15.4 11.3 22.5 12C15.4 12.7 12.7 15.4 12 22.5C11.3 15.4 8.6 12.7 1.5 12C8.6 11.3 11.3 8.6 12 1.5Z" fill="#7DBFD8"></path></svg>
 <svg class="star" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;left:58px;top:250px;animation-delay:1.2s"><path d="M12 1.5C12.7 8.6 15.4 11.3 22.5 12C15.4 12.7 12.7 15.4 12 22.5C11.3 15.4 8.6 12.7 1.5 12C8.6 11.3 11.3 8.6 12 1.5Z" fill="#C9BFF0"></path></svg>
@@ -64,20 +64,17 @@ input{font-size:16px}
 <span style="font-size:40px;line-height:46px;font-weight:700;letter-spacing:-0.02em;color:#1D2A30">Привет, {{userName}}!</span>
 <span style="font-size:17px;line-height:24px;color:#5A6A72">Нажми, чтобы начать<br>вести бюджет</span>
 </span>
-<span style="position:absolute;left:32px;right:32px;bottom:48px;height:56px;border-radius:16px;background:#A6D8EA;color:#0E3A4C;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center">{{helloBtn}}</span>
+<span style="position:absolute;left:32px;right:32px;bottom:48px;height:56px;border-radius:16px;background:linear-gradient(135deg,#B8E2F0 0%,#9CD2E6 100%);color:#0E3A4C;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center">{{helloBtn}}</span>
 </button>
 </sc-if>
 
 <sc-if value="{{scr.home}}" data-h="{{ true }}">
 <div style="display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;justify-content:space-between;align-items:flex-end">
-<div>
-<div style="font-size:13px;color:#5A6A72">{{dateLine}}</div>
-<h1 style="margin:2px 0 0;font-size:26px;font-weight:700;letter-spacing:-0.02em">{{monthTitle}}</h1>
-</div>
+<h1 style="margin:0;font-size:28px;font-weight:700;letter-spacing:-0.02em">{{todayTitle}}</h1>
 </div>
 
-<div style="background:#2D5C70;color:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px">
+<div style="background:linear-gradient(135deg,#2D5C70 0%,#3B7894 100%);color:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px">
 <div style="font-size:14px;color:#D5E7EF">Остаётся на счету</div>
 <div style="font-size:38px;font-weight:700;letter-spacing:-0.02em;line-height:1.1">{{t.left}}</div>
 <div style="height:8px;border-radius:4px;background:#45738A;overflow:hidden"><div style="height:8px;border-radius:4px;background:#B8E1EF;width:{{t.spentPct}}%"></div></div>
@@ -85,12 +82,12 @@ input{font-size:16px}
 </div>
 
 <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px">
-<button onClick="{{go.income}}" style="background:#FFFFFF;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px">
+<button onClick="{{go.income}}" style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px">
 <span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#5A6A72"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2E7D5B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"></path></svg>Доходы</span>
 <span style="font-size:20px;font-weight:700">{{t.income}}</span>
 <span style="font-size:12px;color:#2A6F8A">Изменить зарплату</span>
 </button>
-<button onClick="{{go.ops}}" style="background:#FFFFFF;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px">
+<button onClick="{{go.ops}}" style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px">
 <span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#5A6A72"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C46A5E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>Расходы</span>
 <span style="font-size:20px;font-weight:700">{{t.spent}}</span>
 <span style="font-size:12px;color:#5A6A72">{{t.opsText}}</span>
@@ -98,11 +95,11 @@ input{font-size:16px}
 </div>
 
 <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px">
-<button onClick="{{go.addExp}}" style="height:56px;border-radius:16px;background:#A6D8EA;color:#0E3A4C;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg>Расход</button>
+<button onClick="{{go.addExp}}" style="height:56px;border-radius:16px;background:linear-gradient(135deg,#B8E2F0 0%,#9CD2E6 100%);color:#0E3A4C;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg>Расход</button>
 <button onClick="{{go.addInc}}" style="height:56px;border-radius:16px;background:#FFFFFF;color:#2E7D5B;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Доход</button>
 </div>
 
-<div style="background:#FFFFFF;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px">
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:16px;font-weight:600">Лимиты категорий</h2><button onClick="{{go.cats}}" style="font-size:13px;color:#2A6F8A;font-weight:500;height:32px">Все</button></div>
 <sc-if value="{{noTop}}"><div style="font-size:14px;line-height:20px;color:#5A6A72">Лимит появится сам, когда добавите первую трату в категорию. Сначала — где ещё можно тратить</div></sc-if>
 <sc-for list="{{topCats}}" as="c" data-h="4">
@@ -117,7 +114,7 @@ input{font-size:16px}
 </sc-for>
 </div>
 
-<div style="background:#FFFFFF;border-radius:16px;padding:16px 16px 6px;display:flex;flex-direction:column">
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:16px 16px 6px;display:flex;flex-direction:column">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><h2 style="margin:0;font-size:16px;font-weight:600">Последние операции</h2><button onClick="{{go.ops}}" style="font-size:13px;color:#2A6F8A;font-weight:500;height:32px">Все</button></div>
 <sc-if value="{{noRecent}}"><div style="font-size:14px;line-height:20px;color:#5A6A72;padding:4px 0 12px">Пока нет операций — нажмите «+», чтобы добавить первую</div></sc-if>
 <sc-for list="{{recent}}" as="op" data-h="5">
@@ -140,17 +137,17 @@ input{font-size:16px}
 </sc-for>
 </div>
 <sc-if value="{{noOps}}" data-h="{{ false }}">
-<div style="background:#FFFFFF;border-radius:16px;padding:32px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:32px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
 <div style="width:56px;height:56px;border-radius:18px;background:#E1F0F7;color:#2A6F8A;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"></path></svg></div>
 <div style="font-size:16px;font-weight:600">Здесь пока пусто</div>
 <div style="font-size:14px;color:#5A6A72">Пока не было операций этого типа</div>
-<button onClick="{{go.addFiltered}}" style="margin-top:6px;height:44px;padding:0 18px;border-radius:12px;background:#A6D8EA;color:#0E3A4C;font-size:15px;font-weight:600">+ Добавить</button>
+<button onClick="{{go.addFiltered}}" style="margin-top:6px;height:44px;padding:0 18px;border-radius:12px;background:linear-gradient(135deg,#B8E2F0 0%,#9CD2E6 100%);color:#0E3A4C;font-size:15px;font-weight:600">+ Добавить</button>
 </div>
 </sc-if>
 <sc-for list="{{groups}}" as="g" data-h="3">
 <div style="display:flex;flex-direction:column;gap:6px">
 <div style="display:flex;justify-content:space-between;font-size:13px;color:#5A6A72;padding:0 4px"><span>{{g.label}}</span><span>{{g.total}}</span></div>
-<div style="background:#FFFFFF;border-radius:16px;padding:0 14px">
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:0 14px">
 <sc-for list="{{g.items}}" as="op" data-h="2">
 <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:{{op.border}}">
 <div style="width:40px;height:40px;border-radius:12px;background:{{op.avatarBg}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{op.icon}}" alt="" width="22" height="22" style="display:block"></div>
@@ -174,7 +171,7 @@ input{font-size:16px}
 <button onClick="{{f.pick}}" style="flex:1;height:40px;border-radius:10px;text-align:center;font-size:15px;font-weight:500;background:{{f.bg}};color:{{f.fg}}">{{f.label}}</button>
 </sc-for>
 </div>
-<label style="background:#FFFFFF;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px">
+<label style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:4px">
 <span style="font-size:13px;color:#5A6A72">Сумма, ₽</span>
 <input value="{{draft.amount}}" onChange="{{on.amount}}" inputmode="decimal" placeholder="0" style="border:0;padding:0;font-size:34px;font-weight:700;width:100%;background:transparent;outline:none">
 </label>
@@ -189,12 +186,12 @@ input{font-size:16px}
 </div>
 </div>
 </sc-if>
-<div style="background:#FFFFFF;border-radius:16px;padding:0 16px">
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:0 16px">
 <label style="display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid #EAF1F4"><span style="font-size:13px;color:#5A6A72">Описание</span><input value="{{draft.desc}}" onChange="{{on.desc}}" placeholder="{{descPlaceholder}}" style="border:0;padding:4px 0;font-size:16px;outline:none;background:transparent"></label>
 <label style="display:flex;flex-direction:column;gap:2px;padding:12px 0"><span style="font-size:13px;color:#5A6A72">Дата</span><input type="date" value="{{draft.date}}" onChange="{{on.date}}" style="border:0;padding:4px 0;font-size:16px;outline:none;background:transparent"></label>
 </div>
 <sc-if value="{{error}}" data-h="{{ false }}"><div style="font-size:13px;color:#A8473C;padding:0 4px">{{error}}</div></sc-if>
-<button onClick="{{save.op}}" style="height:52px;border-radius:14px;background:#A6D8EA;color:#0E3A4C;font-size:16px;font-weight:600;text-align:center">Сохранить</button>
+<button onClick="{{save.op}}" style="height:52px;border-radius:14px;background:linear-gradient(135deg,#B8E2F0 0%,#9CD2E6 100%);color:#0E3A4C;font-size:16px;font-weight:600;text-align:center">Сохранить</button>
 </div>
 </sc-if>
 
@@ -202,12 +199,12 @@ input{font-size:16px}
 <div style="display:flex;flex-direction:column;gap:16px">
 <button onClick="{{go.home}}" style="height:32px;color:#2A6F8A;font-size:15px;font-weight:500;display:flex;align-items:center;gap:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Назад</button>
 <h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.02em">Доходы за {{monthAcc}}</h1>
-<div style="background:#FFFFFF;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px">
 <label style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#5A6A72">Зарплата за месяц, ₽</span><input value="{{salaryDraft}}" onChange="{{on.salary}}" inputmode="decimal" style="border:1px solid #C8D9E1;border-radius:12px;padding:12px 14px;font-size:22px;font-weight:700;outline:none;width:100%"></label>
-<button onClick="{{save.salary}}" style="height:48px;border-radius:14px;background:#A6D8EA;color:#0E3A4C;font-size:15px;font-weight:600;text-align:center">Сохранить зарплату</button>
+<button onClick="{{save.salary}}" style="height:48px;border-radius:14px;background:linear-gradient(135deg,#B8E2F0 0%,#9CD2E6 100%);color:#0E3A4C;font-size:15px;font-weight:600;text-align:center">Сохранить зарплату</button>
 <sc-if value="{{salarySaved}}" data-h="{{ false }}"><div style="font-size:13px;color:#2E7D5B">Сохранено — главный экран пересчитан</div></sc-if>
 </div>
-<div style="background:#FFFFFF;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:16px;font-weight:600">Другие доходы</h2><span style="font-size:14px;color:#5A6A72">{{t.extra}}</span></div>
 <sc-if value="{{noExtra}}" data-h="{{ true }}"><div style="font-size:14px;color:#5A6A72">Пока нет. Подработка, кэшбэк, подарки — добавляйте сюда.</div></sc-if>
 <sc-for list="{{incomes}}" as="op" data-h="0">
@@ -223,21 +220,21 @@ input{font-size:16px}
 <div style="display:flex;flex-direction:column;gap:14px">
 <h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.02em">Категории</h1>
 <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px">
-<div style="background:#FFFFFF;border-radius:16px;padding:14px"><div style="font-size:13px;color:#5A6A72">Сумма лимитов</div><div style="font-size:18px;font-weight:700;margin-top:4px">{{t.limits}}</div></div>
-<div style="background:#FFFFFF;border-radius:16px;padding:14px"><div style="font-size:13px;color:#5A6A72">Превышено</div><div style="font-size:18px;font-weight:700;margin-top:4px;color:{{t.overColor}}">{{t.overCount}}</div></div>
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:14px"><div style="font-size:13px;color:#5A6A72">Сумма лимитов</div><div style="font-size:18px;font-weight:700;margin-top:4px">{{t.limits}}</div></div>
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:14px"><div style="font-size:13px;color:#5A6A72">Превышено</div><div style="font-size:18px;font-weight:700;margin-top:4px;color:{{t.overColor}}">{{t.overCount}}</div></div>
 </div>
-<button onClick="{{go.newCat}}" style="height:48px;border-radius:14px;background:#A6D8EA;color:#0E3A4C;font-size:15px;font-weight:600;text-align:center">+ Новая категория</button>
+<button onClick="{{go.newCat}}" style="height:48px;border-radius:14px;background:linear-gradient(135deg,#B8E2F0 0%,#9CD2E6 100%);color:#0E3A4C;font-size:15px;font-weight:600;text-align:center">+ Новая категория</button>
 <div style="font-size:12px;color:#5A6A72;padding:0 4px">Нажмите на группу, чтобы раскрыть, и на категорию — чтобы изменить лимит</div>
 <sc-for list="{{groupsCat}}" as="gr" data-h="2">
 <div style="display:flex;flex-direction:column;gap:10px">
-<button onClick="{{gr.toggle}}" aria-expanded="{{gr.open}}" style="background:#FFFFFF;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:1px solid {{gr.border}}">
+<button onClick="{{gr.toggle}}" aria-expanded="{{gr.open}}" style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:1px solid {{gr.border}}">
 <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:700">{{gr.title}}</span><span style="font-size:13px;color:#5A6A72">{{gr.sub}}</span></span>
 <span style="font-size:13px;font-weight:600;color:#2A6F8A;background:#E1F0F7;border-radius:10px;padding:4px 10px">{{gr.count}}</span>
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A6F8A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{gr.rot}}deg);transition:transform .15s"><path d="M9 5l7 7-7 7"></path></svg>
 </button>
 <sc-if value="{{gr.open}}">
 <sc-for list="{{gr.items}}" as="c">
-<button onClick="{{c.open}}" style="background:#FFFFFF;border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box">
+<button onClick="{{c.open}}" style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box">
 <span style="width:40px;height:40px;border-radius:12px;background:{{c.tint}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{c.icon}}" alt="" width="22" height="22" style="display:block"></span>
 <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
 <span style="display:flex;justify-content:space-between;width:100%;font-size:15px"><span style="font-weight:600">{{c.name}}</span><span style="font-weight:600">{{c.spentText}}</span></span>
@@ -256,7 +253,7 @@ input{font-size:16px}
 <div style="display:flex;flex-direction:column;gap:16px">
 <button onClick="{{go.catBack}}" style="height:32px;color:#2A6F8A;font-size:15px;font-weight:500;display:flex;align-items:center;gap:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Назад</button>
 <h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.02em">{{catTitle}}</h1>
-<div style="background:#FFFFFF;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px">
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px">
 <label style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#5A6A72">Название</span><input value="{{catDraft.name}}" onChange="{{on.catName}}" placeholder="Например, Спорт" style="border:1px solid #C8D9E1;border-radius:12px;padding:12px 14px;font-size:16px;outline:none;width:100%"></label>
 <label style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#5A6A72">Лимит на месяц, ₽</span><input value="{{catDraft.limit}}" onChange="{{on.catLimit}}" inputmode="decimal" placeholder="0" style="border:1px solid #C8D9E1;border-radius:12px;padding:12px 14px;font-size:16px;outline:none;width:100%"><span style="font-size:12px;color:#5A6A72">0 или пусто — без лимита. Если лимита нет, им станет первая трата в этой категории</span></label>
 <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:#5A6A72">Группа</span>
@@ -272,7 +269,7 @@ input{font-size:16px}
 </div>
 </div>
 <sc-if value="{{error}}" data-h="{{ false }}"><div style="font-size:13px;color:#A8473C;padding:0 4px">{{error}}</div></sc-if>
-<button onClick="{{save.cat}}" style="height:52px;border-radius:14px;background:#A6D8EA;color:#0E3A4C;font-size:16px;font-weight:600;text-align:center">Сохранить</button>
+<button onClick="{{save.cat}}" style="height:52px;border-radius:14px;background:linear-gradient(135deg,#B8E2F0 0%,#9CD2E6 100%);color:#0E3A4C;font-size:16px;font-weight:600;text-align:center">Сохранить</button>
 <sc-if value="{{catEditing}}" data-h="{{ false }}"><button onClick="{{save.delCat}}" style="height:48px;border-radius:14px;color:#A8473C;font-size:15px;font-weight:500;text-align:center;background:#FFFFFF">Удалить категорию</button></sc-if>
 </div>
 </sc-if>
@@ -290,12 +287,12 @@ input{font-size:16px}
 </sc-for>
 </div>
 <sc-if value="{{month.isPast}}" data-h="{{ false }}">
-<div style="background:#FFFFFF;border-radius:16px;padding:32px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:32px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
 <div style="width:56px;height:56px;border-radius:18px;background:#E1F0F7;color:#2A6F8A;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg></div>
 <div style="font-size:16px;font-weight:600">За {{month.genitive}} данных пока нет</div>
 <div style="font-size:14px;line-height:20px;color:#5A6A72">Здесь будут итоги выбранного месяца: доходы, расходы по категориям и остаток</div>
 </div>
-<div style="background:#FFFFFF;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px">
 <h2 style="margin:0;font-size:15px;font-weight:600">Выгрузка за месяц</h2>
 <div style="font-size:14px;line-height:20px;color:#5A6A72">Файл Excel с операциями и таблицей лимитов появится, когда в месяце будут данные</div>
 <button disabled style="height:48px;border-radius:14px;background:#EAF1F4;color:#7D8E96;font-size:15px;font-weight:600;text-align:center;cursor:default">Выгрузить в Excel</button>
@@ -305,19 +302,19 @@ input{font-size:16px}
 <sc-if value="{{month.isCurrent}}" data-h="{{ true }}">
 <div style="display:flex;flex-direction:column;gap:14px">
 <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
-<div style="background:#FFFFFF;border-radius:14px;padding:12px"><div style="font-size:12px;color:#5A6A72">Доходы</div><div style="font-size:17px;font-weight:700;margin-top:2px">{{t.income}}</div></div>
-<div style="background:#FFFFFF;border-radius:14px;padding:12px"><div style="font-size:12px;color:#5A6A72">Расходы</div><div style="font-size:17px;font-weight:700;margin-top:2px">{{t.spent}}</div></div>
-<div style="background:#FFFFFF;border-radius:14px;padding:12px"><div style="font-size:12px;color:#5A6A72">Остаток</div><div style="font-size:17px;font-weight:700;margin-top:2px">{{t.left}}</div></div>
-<div style="background:#FFFFFF;border-radius:14px;padding:12px"><div style="font-size:12px;color:#5A6A72">Доля сбережений</div><div style="font-size:17px;font-weight:700;margin-top:2px">{{t.saveRate}}</div></div>
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:14px;padding:12px"><div style="font-size:12px;color:#5A6A72">Доходы</div><div style="font-size:17px;font-weight:700;margin-top:2px">{{t.income}}</div></div>
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:14px;padding:12px"><div style="font-size:12px;color:#5A6A72">Расходы</div><div style="font-size:17px;font-weight:700;margin-top:2px">{{t.spent}}</div></div>
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:14px;padding:12px"><div style="font-size:12px;color:#5A6A72">Остаток</div><div style="font-size:17px;font-weight:700;margin-top:2px">{{t.left}}</div></div>
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:14px;padding:12px"><div style="font-size:12px;color:#5A6A72">Доля сбережений</div><div style="font-size:17px;font-weight:700;margin-top:2px">{{t.saveRate}}</div></div>
 </div>
-<div style="background:#FFFFFF;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px">
 <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:15px;font-weight:600">Траты по дням</h2><span style="font-size:12px;color:#5A6A72">без заначки · в среднем {{t.avgDay}}</span></div>
 <div style="height:90px;display:flex;align-items:flex-end;gap:3px">
 <sc-for list="{{days}}" as="d" data-h="31"><div title="{{d.tip}}" style="flex:1;border-radius:2px;height:{{d.h}}px;background:{{d.bg}}"></div></sc-for>
 </div>
 <div style="display:flex;justify-content:space-between;font-size:11px;color:#5A6A72"><span>1</span><span>{{axis.a}}</span><span>{{axis.b}}</span><span>{{axis.end}}</span></div>
 </div>
-<div style="background:#FFFFFF;border-radius:16px;padding:6px 12px 10px">
+<div style="background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%);border-radius:16px;padding:6px 12px 10px">
 <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:6px;padding:10px 0;font-size:11px;font-weight:600;color:#5A6A72;border-bottom:1px solid #DCE7EC"><span>Категория</span><span style="text-align:right">Лимит, ₽</span><span style="text-align:right">Потрачено</span><span style="text-align:right">Осталось</span></div>
 <sc-for list="{{rows}}" as="r" data-h="10">
 <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:6px;padding:9px 0;font-size:13px;border-bottom:1px solid #EAF1F4"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{r.name}}</span><span style="text-align:right;color:#5A6A72">{{r.limit}}</span><span style="text-align:right">{{r.spent}}</span><span style="text-align:right;font-weight:600;color:{{r.leftColor}}">{{r.left}}</span></div>
@@ -333,19 +330,19 @@ input{font-size:16px}
 </div>
 
 <sc-if value="{{chrome.tabs}}" data-h="{{ true }}">
-<nav style="height:72px;flex-shrink:0;background:#FFFFFF;border-top:1px solid #DCE7EC;display:flex;align-items:center;justify-content:space-around;padding:0 6px 6px">
+<nav style="height:72px;flex-shrink:0;background:linear-gradient(180deg,#FFFFFF 0%,#F4F9FC 100%);border-top:1px solid #DCE7EC;display:flex;align-items:center;justify-content:space-around;padding:0 6px 6px">
 <button onClick="{{go.home}}" style="flex:1;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:{{tab.home}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"></path></svg>Главная</button>
 <button onClick="{{go.ops}}" style="flex:1;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:{{tab.ops}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"></path></svg>Операции</button>
-<button onClick="{{go.addExp}}" aria-label="Добавить операцию" style="width:52px;height:52px;border-radius:26px;background:#A6D8EA;color:#0E3A4C;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 4px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button onClick="{{go.addExp}}" aria-label="Добавить операцию" style="width:52px;height:52px;border-radius:26px;background:linear-gradient(135deg,#B8E2F0 0%,#9CD2E6 100%);color:#0E3A4C;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 4px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
 <button onClick="{{go.cats}}" style="flex:1;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:{{tab.cats}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg>Категории</button>
 <button onClick="{{go.report}}" style="flex:1;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:{{tab.report}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"></path></svg>Итоги</button>
 </nav>
 </sc-if>
 <sc-if value="{{toast}}" data-h="{{ false }}">
-<div role="status" style="position:absolute;left:16px;right:16px;bottom:86px;background:#2D5C70;color:#FFFFFF;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;box-shadow:0 6px 20px rgba(30,55,70,.18)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B8E1EF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span style="flex:1">{{toast}}</span><button onClick="{{go.undo}}" style="height:32px;padding:0 6px;color:#B8E1EF;font-weight:600;font-size:14px">Отменить</button></div>
+<div role="status" style="position:absolute;left:16px;right:16px;bottom:86px;background:linear-gradient(135deg,#2D5C70 0%,#3B7894 100%);color:#FFFFFF;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;box-shadow:0 6px 20px rgba(30,55,70,.18)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B8E1EF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span style="flex:1">{{toast}}</span><button onClick="{{go.undo}}" style="height:32px;padding:0 6px;color:#B8E1EF;font-weight:600;font-size:14px">Отменить</button></div>
 </sc-if>
 </div>
 </template>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
