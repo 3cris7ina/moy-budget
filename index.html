@@ -71,7 +71,7 @@ input{font-size:16px}
 <sc-if value="{{scr.home}}" data-h="{{ true }}">
 <div style="display:flex;flex-direction:column;gap:16px">
 <div style="display:flex;justify-content:space-between;align-items:flex-end">
-<h1 style="margin:0;font-size:28px;font-weight:700;letter-spacing:-0.02em">{{todayTitle}}</h1>
+<h1 style="margin:0;padding-left:20px;font-size:28px;font-weight:700;letter-spacing:-0.02em">{{todayTitle}}</h1>
 </div>
 
 <div style="background:radial-gradient(90% 130% at 100% 0%,rgba(190,170,240,.45) 0%,rgba(190,170,240,0) 60%),radial-gradient(70% 90% at 0% 100%,rgba(120,210,210,.35) 0%,rgba(120,210,210,0) 65%),linear-gradient(135deg,#23506A 0%,#2E6C8A 55%,#3F6A9C 100%);color:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px">
@@ -100,7 +100,7 @@ input{font-size:16px}
 <div style="background:linear-gradient(160deg,rgba(255,255,255,.97) 0%,rgba(250,252,254,.88) 100%);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:16px;font-weight:600">Лимиты</h2><button onClick="{{go.cats}}" style="font-size:13px;color:#2A6F8A;font-weight:500;height:32px">Все</button></div>
 <sc-if value="{{noTop}}"><div style="font-size:14px;line-height:20px;color:#5A6A72">Лимит появится сам, когда добавите первую трату в категорию. Сначала — где ещё можно тратить</div></sc-if>
-<sc-if value="{{hasTop}}"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.02em;color:#5A6A72;padding:0 0 0 52px"><span>Категория</span><span>Осталось</span></div></sc-if>
+<sc-if value="{{hasTop}}"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.02em;color:#5A6A72;padding:0"><span>Категория</span><span>Осталось</span></div></sc-if>
 <sc-for list="{{topCats}}" as="c" data-h="4">
 <div style="display:flex;align-items:center;gap:12px">
 <span style="width:40px;height:40px;border-radius:12px;background:{{c.tint}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{c.icon}}" alt="" width="22" height="22" style="display:block"></span>
@@ -231,7 +231,7 @@ input{font-size:16px}
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A6F8A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{gr.rot}}deg);transition:transform .15s"><path d="M9 5l7 7-7 7"></path></svg>
 </button>
 <sc-if value="{{gr.open}}">
-<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.02em;color:#5A6A72;padding:4px 16px 0 68px"><span>Категория</span><span>Осталось</span></div>
+<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.02em;color:#5A6A72;padding:4px 14px 0 14px"><span>Категория</span><span>Осталось</span></div>
 <sc-for list="{{gr.items}}" as="c">
 <button onClick="{{c.open}}" style="background:linear-gradient(160deg,rgba(255,255,255,.97) 0%,rgba(250,252,254,.88) 100%);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box">
 <span style="width:40px;height:40px;border-radius:12px;background:{{c.tint}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{c.icon}}" alt="" width="22" height="22" style="display:block"></span>
@@ -342,6 +342,6 @@ input{font-size:16px}
 </sc-if>
 </div>
 </template>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
