@@ -64,7 +64,7 @@ input{font-size:16px}
 <span style="font-size:40px;line-height:46px;font-weight:700;letter-spacing:-0.02em;color:#1D2A30">Привет, {{userName}}!</span>
 <span style="font-size:17px;line-height:24px;color:#5A6A72">Нажми, чтобы начать<br>вести бюджет</span>
 </span>
-<span style="position:absolute;left:32px;right:32px;bottom:48px;height:56px;border-radius:16px;background:#A6D8EA;color:#0E3A4C;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center">Начать</span>
+<span style="position:absolute;left:32px;right:32px;bottom:48px;height:56px;border-radius:16px;background:#A6D8EA;color:#0E3A4C;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center">{{helloBtn}}</span>
 </button>
 </sc-if>
 
@@ -75,14 +75,13 @@ input{font-size:16px}
 <div style="font-size:13px;color:#5A6A72">{{dateLine}}</div>
 <h1 style="margin:2px 0 0;font-size:26px;font-weight:700;letter-spacing:-0.02em">{{monthTitle}}</h1>
 </div>
-<button onClick="{{go.report}}" style="height:36px;padding:0 12px;border-radius:18px;background:#FFFFFF;border:1px solid #DCE7EC;font-size:13px;font-weight:500;color:#2A6F8A">Итоги месяца</button>
 </div>
 
 <div style="background:#2D5C70;color:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px">
 <div style="font-size:14px;color:#D5E7EF">Остаётся на счету</div>
 <div style="font-size:38px;font-weight:700;letter-spacing:-0.02em;line-height:1.1">{{t.left}}</div>
 <div style="height:8px;border-radius:4px;background:#45738A;overflow:hidden"><div style="height:8px;border-radius:4px;background:#B8E1EF;width:{{t.spentPct}}%"></div></div>
-<div style="display:flex;justify-content:space-between;font-size:13px;color:#D5E7EF"><span>Потрачено {{t.spentPctText}} дохода</span><span>≈ {{t.perDay}} в день</span></div>
+<div style="display:flex;justify-content:space-between;font-size:13px;color:#D5E7EF"><span>Потрачено {{t.spentPctText}} дохода</span></div>
 </div>
 
 <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px">
@@ -98,16 +97,14 @@ input{font-size:16px}
 </button>
 </div>
 
-<div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px">
-<button onClick="{{go.addExp}}" style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:500"><span style="width:52px;height:52px;border-radius:16px;background:#A6D8EA;color:#0E3A4C;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></span>Расход</button>
-<button onClick="{{go.addInc}}" style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:500"><span style="width:52px;height:52px;border-radius:16px;background:#FFFFFF;color:#2E7D5B;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>Доход</button>
-<button onClick="{{go.cats}}" style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:500"><span style="width:52px;height:52px;border-radius:16px;background:#FFFFFF;color:#2A6F8A;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg></span>Категории</button>
-<button onClick="{{go.report}}" style="display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:500"><span style="width:52px;height:52px;border-radius:16px;background:#FFFFFF;color:#2A6F8A;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"></path></svg></span>Итоги</button>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px">
+<button onClick="{{go.addExp}}" style="height:56px;border-radius:16px;background:#A6D8EA;color:#0E3A4C;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg>Расход</button>
+<button onClick="{{go.addInc}}" style="height:56px;border-radius:16px;background:#FFFFFF;color:#2E7D5B;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Доход</button>
 </div>
 
 <div style="background:#FFFFFF;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px">
 <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:16px;font-weight:600">Лимиты категорий</h2><button onClick="{{go.cats}}" style="font-size:13px;color:#2A6F8A;font-weight:500;height:32px">Все</button></div>
-<sc-if value="{{noTop}}"><div style="font-size:14px;line-height:20px;color:#5A6A72">Задайте лимиты в «Категориях» — здесь появятся те, что ближе всего к лимиту</div></sc-if>
+<sc-if value="{{noTop}}"><div style="font-size:14px;line-height:20px;color:#5A6A72">Лимит появится сам, когда добавите первую трату в категорию. Сначала — где ещё можно тратить</div></sc-if>
 <sc-for list="{{topCats}}" as="c" data-h="4">
 <div style="display:flex;align-items:center;gap:12px">
 <span style="width:40px;height:40px;border-radius:12px;background:{{c.tint}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{c.icon}}" alt="" width="22" height="22" style="display:block"></span>
@@ -230,8 +227,16 @@ input{font-size:16px}
 <div style="background:#FFFFFF;border-radius:16px;padding:14px"><div style="font-size:13px;color:#5A6A72">Превышено</div><div style="font-size:18px;font-weight:700;margin-top:4px;color:{{t.overColor}}">{{t.overCount}}</div></div>
 </div>
 <button onClick="{{go.newCat}}" style="height:48px;border-radius:14px;background:#A6D8EA;color:#0E3A4C;font-size:15px;font-weight:600;text-align:center">+ Новая категория</button>
-<div style="font-size:12px;color:#5A6A72;padding:0 4px">Нажмите на категорию, чтобы изменить лимит</div>
-<sc-for list="{{allCats}}" as="c" data-h="6">
+<div style="font-size:12px;color:#5A6A72;padding:0 4px">Нажмите на группу, чтобы раскрыть, и на категорию — чтобы изменить лимит</div>
+<sc-for list="{{groupsCat}}" as="gr" data-h="2">
+<div style="display:flex;flex-direction:column;gap:10px">
+<button onClick="{{gr.toggle}}" aria-expanded="{{gr.open}}" style="background:#FFFFFF;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:1px solid {{gr.border}}">
+<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:700">{{gr.title}}</span><span style="font-size:13px;color:#5A6A72">{{gr.sub}}</span></span>
+<span style="font-size:13px;font-weight:600;color:#2A6F8A;background:#E1F0F7;border-radius:10px;padding:4px 10px">{{gr.count}}</span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A6F8A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate({{gr.rot}}deg);transition:transform .15s"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+<sc-if value="{{gr.open}}">
+<sc-for list="{{gr.items}}" as="c">
 <button onClick="{{c.open}}" style="background:#FFFFFF;border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box">
 <span style="width:40px;height:40px;border-radius:12px;background:{{c.tint}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{c.icon}}" alt="" width="22" height="22" style="display:block"></span>
 <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
@@ -240,6 +245,9 @@ input{font-size:16px}
 <span style="display:flex;justify-content:space-between;width:100%;font-size:12px"><span style="color:#5A6A72">Лимит: {{c.limitText}}</span><span style="color:{{c.statusColor}}">{{c.status}}</span></span>
 </span>
 </button>
+</sc-for>
+</sc-if>
+</div>
 </sc-for>
 </div>
 </sc-if>
@@ -250,7 +258,11 @@ input{font-size:16px}
 <h1 style="margin:0;font-size:26px;font-weight:700;letter-spacing:-0.02em">{{catTitle}}</h1>
 <div style="background:#FFFFFF;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px">
 <label style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#5A6A72">Название</span><input value="{{catDraft.name}}" onChange="{{on.catName}}" placeholder="Например, Спорт" style="border:1px solid #C8D9E1;border-radius:12px;padding:12px 14px;font-size:16px;outline:none;width:100%"></label>
-<label style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#5A6A72">Лимит на месяц, ₽</span><input value="{{catDraft.limit}}" onChange="{{on.catLimit}}" inputmode="decimal" placeholder="0" style="border:1px solid #C8D9E1;border-radius:12px;padding:12px 14px;font-size:16px;outline:none;width:100%"><span style="font-size:12px;color:#5A6A72">0 или пусто — без лимита</span></label>
+<label style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#5A6A72">Лимит на месяц, ₽</span><input value="{{catDraft.limit}}" onChange="{{on.catLimit}}" inputmode="decimal" placeholder="0" style="border:1px solid #C8D9E1;border-radius:12px;padding:12px 14px;font-size:16px;outline:none;width:100%"><span style="font-size:12px;color:#5A6A72">0 или пусто — без лимита. Если лимита нет, им станет первая трата в этой категории</span></label>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:#5A6A72">Группа</span>
+<div style="display:flex;background:#DCE7EC;border-radius:12px;padding:3px">
+<sc-for list="{{groupPick}}" as="f"><button onClick="{{f.pick}}" style="flex:1;height:38px;border-radius:10px;text-align:center;font-size:14px;font-weight:500;background:{{f.bg}};color:{{f.fg}}">{{f.label}}</button></sc-for>
+</div></div>
 <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:#5A6A72">Иконка</span>
 <div style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:8px">
 <sc-for list="{{iconPicker}}" as="ic" data-h="18">
@@ -334,6 +346,6 @@ input{font-size:16px}
 </sc-if>
 </div>
 </template>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

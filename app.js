@@ -25,45 +25,100 @@ var STATS_URL = 'https://koshelechek.onigami4ka.workers.dev/event';
 var sentEv = {};
 function trackEv(ev) {
   if (!inTelegram || sentEv[ev]) return; sentEv[ev] = 1;
-  try { fetch(STATS_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ ev: ev, initData: tg.initData }) }); } catch (e) {}
+  try { fetch(STATS_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ ev: ev, initData: tg.initData }) }).catch(function () {}); } catch (e) {}
 }
 var USER_NAME = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || 'друг';
 
-/* ---------- Хранилище: облако Telegram (у каждого пользователя своё), вне Telegram — браузер ---------- */
-var CHUNK = 3800;
+/* ---------- Хранилище ----------
+   v2: облако Telegram + копия на телефоне (localStorage).
+   • Текст переводится в ASCII (\uXXXX), поэтому каждый кусок гарантированно ≤ 3500 символов и байт.
+   • Куски пишутся в «другой» набор ключей (a… / b…), и только после успешной записи всех кусков
+     обновляется указатель «m». Если запись прервалась — остаётся прежняя целая версия.
+   • Старые ключи (n, d0…) никогда не удаляются и не перезаписываются: из них данные читаются,
+     если новой версии ещё нет. */
+var CHUNK = 3500;
+function toAscii(str) { return str.replace(/[\u0080-￿]/g, function (c) { return '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4); }); }
 var store = {
   cloud: !!(inTelegram && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')),
+  gen: null, writing: false, pending: null, timer: null, retry: null, onError: null, onOk: null,
+  readLocal: function () { var raw = null; try { raw = localStorage.getItem('budget_v2') || localStorage.getItem('budget_v1'); } catch (e) {} return raw ? safeParse(raw) : null; },
   load: function (cb) {
-    if (!this.cloud) {
-      var raw = null; try { raw = localStorage.getItem('budget_v1'); } catch (e) {}
-      cb(raw ? safeParse(raw) : null); return;
-    }
+    var self = this, local = this.readLocal();
+    if (!this.cloud) { cb(local); return; }
+    var cs = tg.CloudStorage, done = false;
+    var finish = function (cloud) {
+      if (done) return; done = true;
+      var a = cloud && cloud.v ? cloud : null, b = local && local.v ? local : null;
+      var best = !a ? b : !b ? a : ((b.ts || 0) > (a.ts || 0) ? b : a);
+      if (best && best === b && a !== b) self.save(best);   // на телефоне новее — дозаписываем в облако
+      cb(best);
+    };
+    setTimeout(function () { finish(null); }, 8000);       // облако не ответило — работаем с копией на телефоне
+    cs.getItem('m', function (err, m) {
+      var meta = !err && m ? safeParse(m) : null;
+      if (meta && meta.g && meta.n) {
+        var keys = []; for (var i = 0; i < meta.n; i++) keys.push(meta.g + i);
+        cs.getItems(keys, function (e2, vals) {
+          var d = (!e2 && vals) ? safeParse(keys.map(function (k) { return vals[k] || ''; }).join('')) : null;
+          if (d) { self.gen = meta.g; finish(d); } else self.loadLegacy(finish);
+        });
+      } else self.loadLegacy(finish);
+    });
+  },
+  loadLegacy: function (finish) {
     var cs = tg.CloudStorage;
     cs.getItem('n', function (err, n) {
-      n = parseInt(n, 10);
-      if (err || !n) { cb(null); return; }
-      var keys = []; for (var i = 0; i < n; i++) keys.push('d' + i);
-      cs.getItems(keys, function (err2, vals) {
-        if (err2 || !vals) { cb(null); return; }
-        cb(safeParse(keys.map(function (k) { return vals[k] || ''; }).join('')));
+      n = parseInt(n, 10) || 0;
+      var keys = []; for (var i = 0; i < n + 6; i++) keys.push('d' + i);
+      cs.getItems(keys, function (e2, vals) {
+        if (e2 || !vals) { finish(null); return; }
+        // Пробуем собрать из n кусков; если указатель не успел обновиться — из большего числа кусков
+        for (var k = 1; k <= n + 6; k++) {
+          var d = safeParse(keys.slice(0, k).map(function (x) { return vals[x] || ''; }).join(''));
+          if (d && d.v) { finish(d); return; }
+        }
+        finish(null);
       });
     });
   },
-  timer: null,
   save: function (data) {
+    data.ts = Date.now();
+    var json = JSON.stringify(data);
+    try { localStorage.setItem('budget_v2', json); } catch (e) {}
+    if (!this.cloud) return;
+    this.pending = json;
     var self = this; clearTimeout(this.timer);
-    this.timer = setTimeout(function () { self.write(JSON.stringify(data)); }, 400);
+    this.timer = setTimeout(function () { self.flush(); }, 300);
   },
-  write: function (json) {
-    if (!this.cloud) { try { localStorage.setItem('budget_v1', json); } catch (e) {} return; }
-    var cs = tg.CloudStorage, n = Math.max(1, Math.ceil(json.length / CHUNK)), done = 0;
+  flush: function () {
+    clearTimeout(this.timer);
+    if (!this.cloud || this.writing || !this.pending) return;
+    var self = this, cs = tg.CloudStorage, json = toAscii(this.pending);
+    this.pending = null; this.writing = true;
+    var g = this.gen === 'a' ? 'b' : 'a', n = Math.max(1, Math.ceil(json.length / CHUNK)), left = n, failed = false;
+    var end = function (ok) {
+      self.writing = false;
+      if (ok) { self.gen = g; self.onOk && self.onOk(); }
+      else {
+        if (!self.pending) self.pending = JSON.stringify(Object.assign({}, safeParse(localStorage.getItem('budget_v2')) || {}));
+        self.onError && self.onError();
+        clearTimeout(self.retry); self.retry = setTimeout(function () { self.flush(); }, 5000);
+        return;
+      }
+      if (self.pending) self.flush();
+    };
     for (var i = 0; i < n; i++) {
-      cs.setItem('d' + i, json.slice(i * CHUNK, (i + 1) * CHUNK), function () {
-        done++; if (done === n) cs.setItem('n', String(n));
+      cs.setItem(g + i, json.slice(i * CHUNK, (i + 1) * CHUNK), function (err, ok) {
+        if (err || ok === false) failed = true;
+        if (--left === 0) {
+          if (failed) { end(false); return; }
+          cs.setItem('m', JSON.stringify({ g: g, n: n, ts: Date.now() }), function (e3, ok3) { end(!e3 && ok3 !== false); });
+        }
       });
     }
   }
 };
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') store.flush(); });
 function safeParse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
 
 /* ---------- Справочники ---------- */
@@ -73,6 +128,7 @@ var TINT = { blue: '#DCEEF8', mint: '#DDF1EC', peach: '#FCE8DE', lilac: '#EAE6F8
 var TINT_OF = { piggy: 'butter', basket: 'mint', cafe: 'peach', bus: 'blue', health: 'rose', sparkle: 'lilac', shirt: 'lilac', ticket: 'butter', repeat: 'blue', cap: 'blue', car: 'butter', plane: 'mint', cig: 'peach', burger: 'peach', person: 'rose', bottle: 'lilac', wine: 'rose', gift: 'mint', tag: 'blue' };
 function tint(k) { return TINT[TINT_OF[k] || 'blue']; }
 var DEFAULT_CATS = [['Продукты', 'basket'], ['Готовая еда', 'burger'], ['Кафе и рестораны', 'cafe'], ['Транспорт', 'bus'], ['Такси', 'car'], ['Здоровье', 'health'], ['Красота', 'sparkle'], ['Косметика', 'bottle'], ['Одежда и покупки', 'shirt'], ['Развлечения', 'ticket'], ['Подписки', 'repeat'], ['Образование', 'cap'], ['Путешествия', 'plane'], ['Подарки', 'gift'], ['Алкоголь', 'wine'], ['Сигареты', 'cig'], ['Заначка', 'piggy']];
+var GROUP_OF = { 'Продукты': 'must', 'Транспорт': 'must', 'Здоровье': 'must', 'Подписки': 'must', 'Образование': 'must', 'Заначка': 'must', 'Коммуналка': 'must', 'Связь': 'must', 'Аренда': 'must' };
 var MONTH_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
 
 /* ---------- Даты ---------- */
@@ -153,10 +209,10 @@ function App() {
   var t = today();
   this.state = {
     screen: 'hello', back: 'home', filter: 'all', error: '', salarySaved: false, month: 0, toast: '', undoId: null,
-    salaries: {}, ops: [], cats: DEFAULT_CATS.map(function (c) { return { name: c[0], limit: 0, icon: c[1] }; }), nextId: 1,
-    salaryDraft: '',
+    salaries: {}, ops: [], cats: DEFAULT_CATS.map(function (c) { return { name: c[0], limit: 0, icon: c[1], group: GROUP_OF[c[0]] || 'opt' }; }), nextId: 1,
+    salaryDraft: '', ready: false, openGroups: {},
     draft: { type: 'exp', amount: '', cat: 'Продукты', desc: '', date: isoDate(t) },
-    catDraft: { name: '', limit: '', editing: null, icon: 'tag' }
+    catDraft: { name: '', limit: '', editing: null, icon: 'tag', group: 'opt' }
   };
 }
 App.prototype.setState = function (p) { Object.assign(this.state, p); schedule(); };
@@ -166,8 +222,10 @@ App.prototype.persist = function () {
 };
 App.prototype.commit = function (p) { this.setState(p); this.persist(); };
 App.prototype.loaded = function (d) {
-  if (!d || !d.v) return;
-  this.setState({ salaries: d.salaries || {}, ops: d.ops || [], cats: d.cats && d.cats.length ? d.cats : this.state.cats, nextId: d.nextId || 1 });
+  if (!d || !d.v) { this.setState({ ready: true }); return; }
+  var ops = d.ops || [], maxId = ops.reduce(function (m, o) { return Math.max(m, o.id || 0); }, 0);
+  var cats = (d.cats && d.cats.length ? d.cats : this.state.cats).map(function (c) { return Object.assign({ group: GROUP_OF[c.name] || 'opt' }, c); });
+  this.setState({ ready: true, salaries: d.salaries || {}, ops: ops, cats: cats, nextId: Math.max(d.nextId || 1, maxId + 1) });
 };
 App.prototype.salaryFor = function (key) {
   var s = this.state.salaries; if (s[key] != null) return s[key];
@@ -186,8 +244,9 @@ App.prototype.saveOp = function () {
   if (!(amt > 0)) { haptic('error'); this.setState({ error: 'Введите сумму больше нуля' }); return; }
   var op = { id: s.nextId, date: d.date || isoDate(today()), type: d.type, cat: d.type === 'exp' ? d.cat : 'Доход', desc: (d.desc || '').trim() || (d.type === 'exp' ? d.cat : 'Доход'), amt: amt };
   haptic('success'); trackEv('op');
-  var self = this;
-  this.go(s.back === 'add' ? 'home' : s.back, { ops: s.ops.concat([op]), nextId: s.nextId + 1, toast: (op.type === 'exp' ? 'Расход ' : 'Доход ') + rub(amt) + ' сохранён', undoId: op.id });
+  var self = this, cats = s.cats, autoLim = false;
+  if (op.type === 'exp') cats = s.cats.map(function (c) { if (c.name === op.cat && !(c.limit > 0)) { autoLim = true; return Object.assign({}, c, { limit: amt }); } return c; });
+  this.go(s.back === 'add' ? 'home' : s.back, { cats: cats, ops: s.ops.concat([op]), nextId: s.nextId + 1, toast: (op.type === 'exp' ? 'Расход ' : 'Доход ') + rub(amt) + ' сохранён' + (autoLim ? ' · лимит «' + op.cat + '» = ' + rub(amt) : ''), undoId: op.id });
   this.persist();
   clearTimeout(this.toastT); this.toastT = setTimeout(function () { self.setState({ toast: '' }); }, 3500);
 };
@@ -205,9 +264,9 @@ App.prototype.saveCat = function () {
   if (dup) { haptic('error'); this.setState({ error: 'Такая категория уже есть' }); return; }
   var cats, ops = s.ops;
   if (d.editing) {
-    cats = s.cats.map(function (c) { return c.name === d.editing ? { name: name, limit: limit, icon: d.icon || 'tag' } : c; });
+    cats = s.cats.map(function (c) { return c.name === d.editing ? { name: name, limit: limit, icon: d.icon || 'tag', group: d.group || 'opt' } : c; });
     ops = s.ops.map(function (o) { return o.cat === d.editing ? Object.assign({}, o, { cat: name }) : o; });
-  } else { cats = s.cats.concat([{ name: name, limit: limit, icon: d.icon || 'tag' }]); trackEv('cat'); }
+  } else { cats = s.cats.concat([{ name: name, limit: limit, icon: d.icon || 'tag', group: d.group || 'opt' }]); trackEv('cat'); }
   haptic('success');
   if (s.back === 'add') this.go('add', { cats: cats, ops: ops, back: 'home', draft: Object.assign({}, s.draft, { cat: name }) });
   else this.go('cats', { cats: cats, ops: ops });
@@ -237,7 +296,8 @@ App.prototype.stats = function (key) {
       name: c.name, icon: ICON(c.icon), tint: tint(c.icon), spentVal: sp, limitVal: lim, ratio: ratio, over: over,
       spentText: rub(sp), limitText: lim > 0 ? rub(lim) : '—', pct: lim > 0 ? Math.min(100, Math.round(ratio * 100)) : (sp > 0 ? 100 : 0),
       bar: bar, status: status, statusColor: color,
-      open: function () { self.go('catForm', { back: 'cats', catDraft: { name: c.name, limit: lim > 0 ? String(lim) : '', editing: c.name, icon: c.icon } }); }
+      group: c.group || 'opt', left: lim > 0 ? lim - sp : 0,
+      open: function () { self.go('catForm', { back: 'cats', catDraft: { name: c.name, limit: lim > 0 ? String(lim) : '', editing: c.name, icon: c.icon, group: c.group || 'opt' } }); }
     };
   });
   return { ops: ops, exp: exp, inc: inc, spent: spent, extra: extra, income: income, left: left, salary: salary, cats: cats, hasData: ops.length > 0 || s.salaries[key] != null };
@@ -295,7 +355,24 @@ App.prototype.renderVals = function () {
   })(m);
   var inApp = sc !== 'hello';
   var tabColor = function (keys) { return keys.indexOf(sc) >= 0 ? '#2A6F8A' : '#5A6A72'; };
-  var topCats = cs.cats.filter(function (c) { return c.limitVal > 0 && c.spentVal > 0 && c.name !== 'Заначка'; }).sort(function (a, b) { return b.ratio - a.ratio; }).slice(0, 4);
+  function byAvail(a, b) {
+    var al = a.limitVal > 0, bl = b.limitVal > 0;
+    if (al !== bl) return al ? -1 : 1;
+    var ap = a.left > 0, bp = b.left > 0;
+    if (ap !== bp) return ap ? -1 : 1;
+    if (ap) return b.left - a.left;
+    return b.spentVal - a.spentVal;
+  }
+  var topCats = cs.cats.filter(function (c) { return c.limitVal > 0 && c.name !== 'Заначка'; }).sort(byAvail).slice(0, 5);
+  var GT = { must: 'Обязательные', opt: 'Второстепенные' };
+  var groupsCat = ['must', 'opt'].map(function (g) {
+    var items = cs.cats.filter(function (c) { return (c.group || 'opt') === g; }).sort(byAvail);
+    var on = !!(s.openGroups || {})[g];
+    var sp = items.reduce(function (a, c) { return a + c.spentVal; }, 0), lim = items.reduce(function (a, c) { return a + (c.limitVal > 0 ? c.limitVal : 0); }, 0);
+    return { title: GT[g], count: String(items.length), items: items, open: on, rot: on ? 90 : 0, border: on ? '#6BB3CE' : 'transparent',
+      sub: 'потрачено ' + rub(sp) + (lim ? ' из ' + rub(lim) : ''),
+      toggle: function () { var og = Object.assign({}, self.state.openGroups); og[g] = !og[g]; self.setState({ openGroups: og }); } };
+  });
   var MON_ACC = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 
   return {
@@ -314,7 +391,7 @@ App.prototype.renderVals = function () {
       avgDay: rub(dom ? sumDays / dom : 0), limits: rub(limSum),
       overCount: overCount ? overCount + ' из ' + cs.cats.filter(function (c) { return c.limitVal > 0; }).length : 'нет', overColor: overCount ? '#A8473C' : '#2E7D5B'
     },
-    topCats: topCats, noTop: topCats.length === 0, noRecent: s.ops.length === 0, allCats: cs.cats.slice().sort(function (a, b) { return b.spentVal - a.spentVal; }),
+    topCats: topCats, groupsCat: groupsCat, helloBtn: s.ready ? 'Начать' : 'Загружаю…', noTop: topCats.length === 0, noRecent: s.ops.length === 0, allCats: cs.cats.slice().sort(function (a, b) { return b.spentVal - a.spentVal; }),
     recent: sorted.slice(0, 5).map(view), groups: groups, noOps: groups.length === 0,
     filters: [seg(s.filter, 'all', 'Все', function () { self.setState({ filter: 'all' }); }), seg(s.filter, 'exp', 'Расходы', function () { self.setState({ filter: 'exp' }); }), seg(s.filter, 'inc', 'Доходы', function () { self.setState({ filter: 'inc' }); })],
     types: [seg(s.draft.type, 'exp', 'Расход', function () { self.setDraft('type', 'exp'); schedule(); }), seg(s.draft.type, 'inc', 'Доход', function () { self.setDraft('type', 'inc'); schedule(); })],
@@ -329,6 +406,7 @@ App.prototype.renderVals = function () {
       toCurrent: function () { self.setState({ month: 0 }); } },
     draft: s.draft, isExp: s.draft.type === 'exp', descPlaceholder: s.draft.type === 'exp' ? 'Например, Пятёрочка' : 'Например, подработка',
     iconPicker: Object.keys(ICON_LABEL).map(function (k) { var on = (s.catDraft.icon || 'tag') === k; return { url: ICON(k), label: ICON_LABEL[k], bg: on ? '#D6ECF7' : tint(k), border: on ? '#3C88A6' : 'transparent', pick: function () { self.setCatDraft('icon', k); } }; }),
+    groupPick: [['must', 'Обязательная'], ['opt', 'Второстепенная']].map(function (x) { var on = (s.catDraft.group || 'opt') === x[0]; return { label: x[1], bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#1D2A30' : '#5A6A72', pick: function () { self.setCatDraft('group', x[0]); } }; }),
     catDraft: s.catDraft, catEditing: !!s.catDraft.editing, catTitle: s.catDraft.editing ? 'Категория' : 'Новая категория',
     salaryDraft: s.salaryDraft, salarySaved: s.salarySaved, error: s.error,
     on: {
@@ -341,15 +419,15 @@ App.prototype.renderVals = function () {
     },
     save: { op: function () { self.saveOp(); }, salary: function () { self.saveSalary(); }, cat: function () { self.saveCat(); }, delCat: function () { self.deleteCat(); } },
     go: {
-      home: function () { self.go('home'); }, ops: function () { self.go('ops'); }, cats: function () { self.go('cats'); },
+      home: function () { if (!self.state.ready) return; self.go('home'); }, ops: function () { self.go('ops'); }, cats: function () { self.go('cats'); },
       report: function () { self.go('report', { month: 0 }); },
       income: function () { var v = self.salaryFor(monthKey(today())); self.go('income', { salaryDraft: v ? num(v) : '' }); },
       addExp: function () { self.openAdd('exp'); }, addInc: function () { self.openAdd('inc'); },
       addFiltered: function () { self.openAdd(self.state.filter === 'inc' ? 'inc' : 'exp'); },
       undo: function () { var id = self.state.undoId; self.commit({ toast: '', ops: self.state.ops.filter(function (x) { return x.id !== id; }) }); },
       back: function () { self.go(self.state.back === 'add' ? 'home' : self.state.back); },
-      newCat: function () { self.go('catForm', { back: 'cats', catDraft: { name: '', limit: '', editing: null, icon: 'tag' } }); },
-      newCatFromAdd: function () { self.go('catForm', { back: 'add', catDraft: { name: '', limit: '', editing: null, icon: 'tag' } }); },
+      newCat: function () { self.go('catForm', { back: 'cats', catDraft: { name: '', limit: '', editing: null, icon: 'tag', group: 'opt' } }); },
+      newCatFromAdd: function () { self.go('catForm', { back: 'add', catDraft: { name: '', limit: '', editing: null, icon: 'tag', group: 'opt' } }); },
       catBack: function () { self.go(self.state.back === 'add' ? 'add' : 'cats', self.state.back === 'add' ? { back: 'home' } : {}); },
       bot: function () { if (tg && inTelegram) tg.close(); else self.go('hello'); },
       export: function () { self.setState({ toast: 'Выгрузка в Excel появится в следующей версии' }); clearTimeout(self.toastT); self.toastT = setTimeout(function () { self.setState({ toast: '' }); }, 3000); }
@@ -375,6 +453,7 @@ document.addEventListener('DOMContentLoaded', function () {
   tplRoot = document.getElementById('tpl').content;
   rootEl = document.getElementById('app');
   app = new App();
+  store.onError = function () { app.setState({ toast: 'Нет связи с облаком Telegram — данные сохранены на телефоне, повторю автоматически' }); };
   render();
   trackEv('open');
   store.load(function (d) { app.loaded(d); });
