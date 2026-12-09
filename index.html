@@ -122,7 +122,7 @@ input{font-size:16px}
 <sc-if value="{{hasTop}}"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.02em;color:#9DACCF;padding:0"><span>Категория</span><span>Осталось</span></div></sc-if>
 <sc-for list="{{topCats}}" as="c" data-h="4">
 <div style="display:flex;align-items:center;gap:12px">
-<span style="width:40px;height:40px;border-radius:12px;background:{{c.tint}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{c.icon}}" alt="" width="22" height="22" style="display:block"></span>
+<span style="width:40px;height:40px;border-radius:12px;background:{{c.tint}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{c.icon}}" alt="" width="40" height="40" style="display:block"></span>
 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{c.name}}</span><span style="font-size:15px;font-weight:700;color:{{c.topColor}};white-space:nowrap">{{c.leftShow}}</span></div>
 <div style="height:6px;border-radius:3px;background:rgba(255,255,255,.10);overflow:hidden"><div style="height:6px;border-radius:3px;width:{{c.pct}}%;background:{{c.bar}}"></div></div>
@@ -137,7 +137,7 @@ input{font-size:16px}
 <sc-if value="{{noRecent}}"><div style="font-size:14px;line-height:20px;color:#9DACCF;padding:4px 0 12px">Пока нет операций — нажмите «+», чтобы добавить первую</div></sc-if>
 <sc-for list="{{recent}}" as="op" data-h="5">
 <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)">
-<div style="width:40px;height:40px;border-radius:12px;background:{{op.avatarBg}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{op.icon}}" alt="" width="22" height="22" style="display:block"></div>
+<div style="width:40px;height:40px;border-radius:12px;background:{{op.avatarBg}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{op.icon}}" alt="" width="40" height="40" style="display:block"></div>
 <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500">{{op.title}}</div><div style="font-size:12px;color:#9DACCF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{op.sub}}</div></div>
 <div style="font-size:14px;font-weight:600;color:{{op.amtColor}};white-space:nowrap">{{op.amtText}}</div>
 </div>
@@ -168,7 +168,7 @@ input{font-size:16px}
 <div style="background:linear-gradient(160deg,#1D2C5A 0%,#152248 100%);border-radius:16px;padding:0 14px">
 <sc-for list="{{g.items}}" as="op" data-h="2">
 <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:{{op.border}}">
-<div style="width:40px;height:40px;border-radius:12px;background:{{op.avatarBg}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{op.icon}}" alt="" width="22" height="22" style="display:block"></div>
+<div style="width:40px;height:40px;border-radius:12px;background:{{op.avatarBg}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{op.icon}}" alt="" width="40" height="40" style="display:block"></div>
 <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500">{{op.title}}</div><div style="font-size:12px;color:#9DACCF">{{op.desc}}</div></div>
 <div style="font-size:14px;font-weight:600;color:{{op.amtColor}};white-space:nowrap">{{op.amtText}}</div>
 <button onClick="{{op.remove}}" aria-label="Удалить операцию" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:#8C9BC2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
@@ -203,7 +203,7 @@ input{font-size:16px}
 <div style="font-size:13px;color:#9DACCF;padding:0 4px">Категория</div>
 <div style="display:flex;flex-wrap:wrap;gap:8px">
 <sc-for list="{{chips}}" as="c" data-h="8">
-<button onClick="{{c.pick}}" style="height:38px;padding:0 14px 0 6px;border-radius:19px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px;background:{{c.bg}};color:{{c.fg}};border:1px solid {{c.border}}"><span style="width:28px;height:28px;border-radius:14px;background:{{c.tint}};display:flex;align-items:center;justify-content:center"><img src="{{c.icon}}" alt="" width="18" height="18" style="display:block"></span>{{c.name}}</button>
+<button onClick="{{c.pick}}" style="height:38px;padding:0 14px 0 6px;border-radius:19px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px;background:{{c.bg}};color:{{c.fg}};border:1px solid {{c.border}}"><span style="width:28px;height:28px;border-radius:9px;background:{{c.tint}};display:flex;align-items:center;justify-content:center"><img src="{{c.icon}}" alt="" width="28" height="28" style="display:block"></span>{{c.name}}</button>
 </sc-for>
 <button onClick="{{go.newCatFromAdd}}" style="height:36px;padding:0 14px;border-radius:18px;font-size:14px;font-weight:500;color:#7EA8FF;border:1px dashed rgba(126,168,255,.5)">+ Категория</button>
 </div>
@@ -253,7 +253,7 @@ input{font-size:16px}
 <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;letter-spacing:.02em;color:#9DACCF;padding:4px 14px 0 14px"><span>Категория</span><span>Осталось</span></div>
 <sc-for list="{{gr.items}}" as="c">
 <button onClick="{{c.open}}" style="background:linear-gradient(160deg,#1D2C5A 0%,#152248 100%);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box">
-<span style="width:40px;height:40px;border-radius:12px;background:{{c.tint}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{c.icon}}" alt="" width="22" height="22" style="display:block"></span>
+<span style="width:40px;height:40px;border-radius:12px;background:{{c.tint}};display:flex;align-items:center;justify-content:center;flex-shrink:0"><img src="{{c.icon}}" alt="" width="40" height="40" style="display:block"></span>
 <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
 <span style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%"><span style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{c.name}}</span><span style="font-size:15px;font-weight:700;color:{{c.topColor}};white-space:nowrap">{{c.leftShow}}</span></span>
 <span style="display:block;width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.10);overflow:hidden"><span style="display:block;height:6px;border-radius:3px;width:{{c.pct}}%;background:{{c.bar}}"></span></span>
@@ -281,7 +281,7 @@ input{font-size:16px}
 <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;color:#9DACCF">Иконка</span>
 <div style="display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:8px">
 <sc-for list="{{iconPicker}}" as="ic" data-h="18">
-<button onClick="{{ic.pick}}" aria-label="{{ic.label}}" style="height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{ic.bg}};border:2px solid {{ic.border}}"><img src="{{ic.url}}" alt="" width="22" height="22" style="display:block"></button>
+<button onClick="{{ic.pick}}" aria-label="{{ic.label}}" style="height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{ic.bg}};border:2px solid {{ic.border}}"><img src="{{ic.url}}" alt="" width="38" height="38" style="display:block"></button>
 </sc-for>
 </div>
 </div>
@@ -361,6 +361,6 @@ input{font-size:16px}
 </sc-if>
 </div>
 </template>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

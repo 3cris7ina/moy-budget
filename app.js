@@ -123,10 +123,10 @@ function safeParse(s) { try { return JSON.parse(s); } catch (e) { return null; }
 
 /* ---------- Справочники ---------- */
 var ICON_LABEL = { basket: 'Корзина', burger: 'Бургер', cafe: 'Вилка и нож', bus: 'Автобус', car: 'Машина', plane: 'Путешествие', health: 'Сердце', sparkle: 'Блеск', bottle: 'Флакон', shirt: 'Одежда', ticket: 'Билет', repeat: 'Подписка', cap: 'Учёба', gift: 'Подарок', wine: 'Бокал', cig: 'Сигарета', piggy: 'Копилка', person: 'Человек' };
-function ICON(k) { return 'icons/' + (k || 'tag') + '.svg'; }
+function ICON(k) { return 'icons2/' + (k || 'tag') + '.svg?v=1'; }
 var TINT = { blue: '#DCEEF8', mint: '#DDF1EC', peach: '#FCE8DE', lilac: '#EAE6F8', butter: '#FBF1D3', rose: '#F9E3EA' };
 var TINT_OF = { piggy: 'butter', basket: 'mint', cafe: 'peach', bus: 'blue', health: 'rose', sparkle: 'lilac', shirt: 'lilac', ticket: 'butter', repeat: 'blue', cap: 'blue', car: 'butter', plane: 'mint', cig: 'peach', burger: 'peach', person: 'rose', bottle: 'lilac', wine: 'rose', gift: 'mint', tag: 'blue' };
-function tint(k) { return TINT[TINT_OF[k] || 'blue']; }
+function tint(k) { return 'transparent'; }  // плитка с цветом теперь внутри самой иконки
 var DEFAULT_CATS = [['Продукты', 'basket'], ['Готовая еда', 'burger'], ['Кафе и рестораны', 'cafe'], ['Транспорт', 'bus'], ['Такси', 'car'], ['Здоровье', 'health'], ['Красота', 'sparkle'], ['Косметика', 'bottle'], ['Одежда и покупки', 'shirt'], ['Развлечения', 'ticket'], ['Подписки', 'repeat'], ['Образование', 'cap'], ['Путешествия', 'plane'], ['Подарки', 'gift'], ['Алкоголь', 'wine'], ['Сигареты', 'cig'], ['Заначка', 'piggy']];
 var GROUP_OF = { 'Продукты': 'must', 'Транспорт': 'must', 'Здоровье': 'must', 'Подписки': 'must', 'Образование': 'must', 'Заначка': 'must', 'Коммуналка': 'must', 'Связь': 'must', 'Аренда': 'must' };
 var MONTH_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
@@ -321,7 +321,7 @@ App.prototype.renderVals = function () {
     var short = new Date(o.date + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
     return {
       title: title, desc: isInc ? '' : note, short: short, sub: (isInc || !note) ? short : note + ' · ' + short,
-      avatarBg: isInc ? '#DDF1EC' : tint(catIcon[o.cat] || 'tag'), icon: isInc ? ICON('income') : ICON(catIcon[o.cat]),
+      avatarBg: 'transparent', icon: isInc ? ICON('income') : ICON(catIcon[o.cat]),
       amtText: (isInc ? '+' : '−') + rub(o.amt), amtColor: isInc ? '#5BD6A0' : '#FFFFFF', border: i === 0 ? '0' : '1px solid rgba(255,255,255,.08)',
       remove: function () { self.commit({ ops: self.state.ops.filter(function (x) { return x.id !== o.id; }) }); }
     };
@@ -412,7 +412,7 @@ App.prototype.renderVals = function () {
       next: function () { self.setState({ month: Math.max(0, (self.state.month || 0) - 1) }); },
       toCurrent: function () { self.setState({ month: 0 }); } },
     draft: s.draft, isExp: s.draft.type === 'exp', descPlaceholder: s.draft.type === 'exp' ? 'Например, Пятёрочка' : 'Например, подработка',
-    iconPicker: Object.keys(ICON_LABEL).map(function (k) { var on = (s.catDraft.icon || 'tag') === k; return { url: ICON(k), label: ICON_LABEL[k], bg: on ? 'rgba(91,149,255,.35)' : tint(k), border: on ? '#5B95FF' : 'transparent', pick: function () { self.setCatDraft('icon', k); } }; }),
+    iconPicker: Object.keys(ICON_LABEL).map(function (k) { var on = (s.catDraft.icon || 'tag') === k; return { url: ICON(k), label: ICON_LABEL[k], bg: on ? 'rgba(91,149,255,.22)' : 'transparent', border: on ? '#5B95FF' : 'transparent', pick: function () { self.setCatDraft('icon', k); } }; }),
     groupPick: [['must', 'Обязательная'], ['opt', 'Второстепенная']].map(function (x) { var on = (s.catDraft.group || 'opt') === x[0]; return { label: x[1], bg: on ? '#2F6BF0' : 'transparent', fg: on ? '#FFFFFF' : '#9DACCF', pick: function () { self.setCatDraft('group', x[0]); } }; }),
     catDraft: s.catDraft, catEditing: !!s.catDraft.editing, catTitle: s.catDraft.editing ? 'Категория' : 'Новая категория',
     salaryDraft: s.salaryDraft, salarySaved: s.salarySaved, error: s.error,
