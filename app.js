@@ -4,7 +4,7 @@
 'use strict';
 
 /* ---------- Telegram ---------- */
-var tg = window.Telegram && window.Telegram.WebApp;
+var tg = null; // Sandbox: never access production Telegram APIs.
 var inTelegram = !!(tg && tg.initData);
 if (tg) {
   try { tg.ready(); tg.expand(); } catch (e) {}
@@ -21,13 +21,8 @@ if (tg && tg.onEvent) tg.onEvent('viewportChanged', setHeight);
 function haptic(kind) { try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(kind); } catch (e) {} }
 /* Анонимная статистика: только отметки «открыл», «ввёл зарплату», «добавил трату», «создал категорию».
    Суммы, категории и описания не отправляются. Подпись Telegram проверяется на стороне бота. */
-var STATS_URL = 'https://koshelechek.onigami4ka.workers.dev/event';
-var sentEv = {};
-function trackEv(ev) {
-  if (!inTelegram || sentEv[ev]) return; sentEv[ev] = 1;
-  try { fetch(STATS_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ ev: ev, initData: tg.initData }) }).catch(function () {}); } catch (e) {}
-}
-var USER_NAME = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || 'друг';
+function trackEv(ev) {} // Sandbox: no production analytics.
+var USER_NAME = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || 'Тест';
 
 /* ---------- Хранилище ----------
    v2: облако Telegram + копия на телефоне (localStorage).
@@ -41,7 +36,7 @@ function toAscii(str) { return str.replace(/[\u0080-￿]/g, function (c) { retur
 var store = {
   cloud: !!(inTelegram && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')),
   gen: null, writing: false, pending: null, timer: null, retry: null, onError: null, onOk: null,
-  readLocal: function () { var raw = null; try { raw = localStorage.getItem('budget_v2') || localStorage.getItem('budget_v1'); } catch (e) {} return raw ? safeParse(raw) : null; },
+  readLocal: function () { var raw = null; try { raw = localStorage.getItem('sandbox_budget_v2'); } catch (e) {} return raw ? safeParse(raw) : null; },
   load: function (cb) {
     var self = this, local = this.readLocal();
     if (!this.cloud) { cb(local); return; }
@@ -84,7 +79,7 @@ var store = {
   save: function (data) {
     data.ts = Date.now();
     var json = JSON.stringify(data);
-    try { localStorage.setItem('budget_v2', json); } catch (e) {}
+    try { localStorage.setItem('sandbox_budget_v2', json); } catch (e) {}
     if (!this.cloud) return;
     this.pending = json;
     var self = this; clearTimeout(this.timer);
@@ -100,7 +95,7 @@ var store = {
       self.writing = false;
       if (ok) { self.gen = g; self.onOk && self.onOk(); }
       else {
-        if (!self.pending) self.pending = JSON.stringify(Object.assign({}, safeParse(localStorage.getItem('budget_v2')) || {}));
+        if (!self.pending) self.pending = JSON.stringify(Object.assign({}, safeParse(localStorage.getItem('sandbox_budget_v2')) || {}));
         self.onError && self.onError();
         clearTimeout(self.retry); self.retry = setTimeout(function () { self.flush(); }, 5000);
         return;
