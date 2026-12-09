@@ -8,7 +8,7 @@ var tg = window.Telegram && window.Telegram.WebApp;
 var inTelegram = !!(tg && tg.initData);
 if (tg) {
   try { tg.ready(); tg.expand(); } catch (e) {}
-  try { tg.setHeaderColor('#EEF5F8'); tg.setBackgroundColor('#EEF5F8'); } catch (e) {}
+  try { tg.setHeaderColor('#3B72E8'); tg.setBackgroundColor('#0B1430'); } catch (e) {}
   try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
 }
 function setHeight() {
@@ -142,8 +142,9 @@ function daysIn(key) { return new Date(+key.slice(0, 4), +key.slice(5, 7), 0).ge
 function today() { return new Date(); }
 
 function plural(n, a, b, c) { var m10 = n % 10, m100 = n % 100; return n + ' ' + (m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c); }
+var SYM = { RUB: '₽', USD: '$', EUR: '€' }, CUR_SYM = '₽';
 function num(n) { return Math.round(n).toLocaleString('ru-RU'); }
-function rub(n) { return num(n) + ' ₽'; }
+function rub(n) { return num(n) + ' ' + CUR_SYM; }
 function parse(s) { var v = parseFloat(String(s == null ? '' : s).replace(/\s/g, '').replace(',', '.')); return isNaN(v) ? NaN : v; }
 
 /* ---------- Мини-движок шаблона: {{путь}}, <sc-if>, <sc-for>, onClick/onChange ---------- */
@@ -210,7 +211,7 @@ function App() {
   this.state = {
     screen: 'hello', back: 'home', filter: 'all', error: '', salarySaved: false, month: 0, toast: '', undoId: null,
     salaries: {}, ops: [], cats: DEFAULT_CATS.map(function (c) { return { name: c[0], limit: 0, icon: c[1], group: GROUP_OF[c[0]] || 'opt' }; }), nextId: 1,
-    salaryDraft: '', ready: false, openGroups: {},
+    salaryDraft: '', ready: false, openGroups: {}, cur: 'RUB', showCur: false,
     draft: { type: 'exp', amount: '', cat: 'Продукты', desc: '', date: isoDate(t) },
     catDraft: { name: '', limit: '', editing: null, icon: 'tag', group: 'opt' }
   };
@@ -218,14 +219,14 @@ function App() {
 App.prototype.setState = function (p) { Object.assign(this.state, p); schedule(); };
 App.prototype.persist = function () {
   var s = this.state;
-  store.save({ v: 1, salaries: s.salaries, ops: s.ops, cats: s.cats, nextId: s.nextId });
+  store.save({ v: 1, salaries: s.salaries, ops: s.ops, cats: s.cats, nextId: s.nextId, cur: s.cur || 'RUB' });
 };
 App.prototype.commit = function (p) { this.setState(p); this.persist(); };
 App.prototype.loaded = function (d) {
   if (!d || !d.v) { this.setState({ ready: true }); return; }
   var ops = d.ops || [], maxId = ops.reduce(function (m, o) { return Math.max(m, o.id || 0); }, 0);
   var cats = (d.cats && d.cats.length ? d.cats : this.state.cats).map(function (c) { return Object.assign({ group: GROUP_OF[c.name] || 'opt' }, c); });
-  this.setState({ ready: true, salaries: d.salaries || {}, ops: ops, cats: cats, nextId: Math.max(d.nextId || 1, maxId + 1) });
+  this.setState({ ready: true, salaries: d.salaries || {}, ops: ops, cats: cats, nextId: Math.max(d.nextId || 1, maxId + 1), cur: SYM[d.cur] ? d.cur : 'RUB' });
 };
 App.prototype.salaryFor = function (key) {
   var s = this.state.salaries; if (s[key] != null) return s[key];
@@ -287,15 +288,15 @@ App.prototype.stats = function (key) {
   var byCat = {}; exp.forEach(function (o) { byCat[o.cat] = (byCat[o.cat] || 0) + o.amt; });
   var cats = s.cats.map(function (c) {
     var sp = byCat[c.name] || 0, lim = c.limit, ratio = lim > 0 ? sp / lim : 0, over = lim > 0 && sp > lim;
-    var bar = lim <= 0 ? '#C5D3D9' : over ? '#E8958A' : ratio >= 0.8 ? '#F2C879' : '#7DBFD8';
+    var bar = lim <= 0 ? '#3A4A78' : over ? '#FF7A6E' : ratio >= 0.8 ? '#F2C879' : '#5B95FF';
     var status, color;
-    if (lim <= 0) { status = 'без лимита'; color = '#5A6A72'; }
-    else if (over) { status = 'превышен на ' + rub(sp - lim); color = '#A8473C'; }
-    else { status = 'осталось ' + rub(lim - sp); color = ratio >= 0.8 ? '#8A5300' : '#5A6A72'; }
+    if (lim <= 0) { status = 'без лимита'; color = '#9DACCF'; }
+    else if (over) { status = 'превышен на ' + rub(sp - lim); color = '#FF8A80'; }
+    else { status = 'осталось ' + rub(lim - sp); color = ratio >= 0.8 ? '#F2C879' : '#9DACCF'; }
     return {
       name: c.name, icon: ICON(c.icon), tint: tint(c.icon), spentVal: sp, limitVal: lim, ratio: ratio, over: over,
       spentText: rub(sp), limitText: lim > 0 ? rub(lim) : '—', pct: lim > 0 ? Math.min(100, Math.round(ratio * 100)) : (sp > 0 ? 100 : 0),
-      bar: bar, status: status, statusColor: color, leftShow: lim <= 0 ? '—' : over ? '−' + rub(sp - lim) : rub(lim - sp), topColor: lim <= 0 ? '#5A6A72' : over ? '#A8473C' : ratio >= 0.8 ? '#8A5300' : '#1D2A30',
+      bar: bar, status: status, statusColor: color, leftShow: lim <= 0 ? '—' : over ? '−' + rub(sp - lim) : rub(lim - sp), topColor: lim <= 0 ? '#9DACCF' : over ? '#FF8A80' : ratio >= 0.8 ? '#F2C879' : '#FFFFFF',
       group: c.group || 'opt', left: lim > 0 ? lim - sp : 0,
       open: function () { self.go('catForm', { back: 'cats', catDraft: { name: c.name, limit: lim > 0 ? String(lim) : '', editing: c.name, icon: c.icon, group: c.group || 'opt' } }); }
     };
@@ -305,6 +306,7 @@ App.prototype.stats = function (key) {
 
 App.prototype.renderVals = function () {
   var self = this, s = this.state, now = today(), cur = monthKey(now);
+  CUR_SYM = SYM[s.cur] || '₽';
   var sel = shiftMonth(cur, -(s.month || 0));
   var sc = s.screen, viewKey = sc === 'report' ? sel : cur;
   var st = this.stats(viewKey), cs = sc === 'report' ? this.stats(cur) : st;
@@ -320,7 +322,7 @@ App.prototype.renderVals = function () {
     return {
       title: title, desc: isInc ? '' : note, short: short, sub: (isInc || !note) ? short : note + ' · ' + short,
       avatarBg: isInc ? '#DDF1EC' : tint(catIcon[o.cat] || 'tag'), icon: isInc ? ICON('income') : ICON(catIcon[o.cat]),
-      amtText: (isInc ? '+' : '−') + rub(o.amt), amtColor: isInc ? '#2E7D5B' : '#1D2A30', border: i === 0 ? '0' : '1px solid #EAF1F4',
+      amtText: (isInc ? '+' : '−') + rub(o.amt), amtColor: isInc ? '#5BD6A0' : '#FFFFFF', border: i === 0 ? '0' : '1px solid rgba(255,255,255,.08)',
       remove: function () { self.commit({ ops: self.state.ops.filter(function (x) { return x.id !== o.id; }) }); }
     };
   }
@@ -334,7 +336,7 @@ App.prototype.renderVals = function () {
   groups = groups.map(function (g) {
     return { label: new Date(g.date + 'T12:00:00').toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' }), total: g.sum ? '−' + rub(g.sum) : '', items: g.list.map(view) };
   });
-  var seg = function (curv, key, label, fn) { return { label: label, pick: fn, bg: curv === key ? '#FFFFFF' : 'transparent', fg: curv === key ? '#1D2A30' : '#5A6A72' }; };
+  var seg = function (curv, key, label, fn) { return { label: label, pick: fn, bg: curv === key ? '#2F6BF0' : 'transparent', fg: curv === key ? '#FFFFFF' : '#9DACCF' }; };
 
   var daily = {}, max = 1, sumDays = 0;
   st.exp.forEach(function (o) { if (o.cat !== 'Заначка') daily[o.date] = (daily[o.date] || 0) + o.amt; });
@@ -342,21 +344,21 @@ App.prototype.renderVals = function () {
   var days = [];
   for (var j = 1; j <= dim; j++) {
     var key = viewKey + '-' + pad(j), v = daily[key] || 0, future = j > dom;
-    days.push({ h: future ? 3 : Math.max(3, Math.round(v / max * 86)), bg: future ? '#DCE7EC' : (isCur && j === dom) ? '#3C88A6' : '#B5DCEB', tip: j + ': ' + rub(v) });
+    days.push({ h: future ? 3 : Math.max(3, Math.round(v / max * 86)), bg: future ? 'rgba(255,255,255,.08)' : (isCur && j === dom) ? '#D9F27A' : '#5B95FF', tip: j + ': ' + rub(v) });
   }
   var rows = st.cats.filter(function (c) { return c.limitVal > 0 || c.spentVal > 0; }).map(function (c) {
     var l = c.limitVal - c.spentVal;
-    return { name: c.name, limit: c.limitVal > 0 ? num(c.limitVal) : '—', spent: num(c.spentVal), left: c.limitVal > 0 ? num(l) : '—', leftColor: c.limitVal > 0 && l < 0 ? '#A8473C' : '#1D2A30' };
+    return { name: c.name, limit: c.limitVal > 0 ? num(c.limitVal) : '—', spent: num(c.spentVal), left: c.limitVal > 0 ? num(l) : '—', leftColor: c.limitVal > 0 && l < 0 ? '#FF8A80' : '#FFFFFF' };
   });
   var limSum = s.cats.reduce(function (a, c) { return a + (c.limit > 0 ? c.limit : 0); }, 0);
   var overCount = cs.cats.filter(function (c) { return c.over; }).length;
   var mi = s.month || 0, months = [];
   for (var m = 0; m < 12; m++) (function (m) {
     var on = m === mi, mk = shiftMonth(cur, -m);
-    months.push({ label: monthShort(mk) + (mk.slice(0, 4) !== cur.slice(0, 4) ? ' ' + mk.slice(0, 4) : ''), pick: function () { self.setState({ month: m }); }, bg: on ? '#D3ECF5' : '#FFFFFF', fg: on ? '#0E3A4C' : '#1D2A30', border: on ? '#6BB3CE' : '#C8D9E1' });
+    months.push({ label: monthShort(mk) + (mk.slice(0, 4) !== cur.slice(0, 4) ? ' ' + mk.slice(0, 4) : ''), pick: function () { self.setState({ month: m }); }, bg: on ? '#2F6BF0' : 'rgba(255,255,255,.06)', fg: on ? '#FFFFFF' : '#FFFFFF', border: on ? '#5B95FF' : 'rgba(255,255,255,.14)' });
   })(m);
   var inApp = sc !== 'hello';
-  var tabColor = function (keys) { return keys.indexOf(sc) >= 0 ? '#2A6F8A' : '#5A6A72'; };
+  var tabColor = function (keys) { return keys.indexOf(sc) >= 0 ? '#7EA8FF' : '#8C9BC2'; };
   function byAvail(a, b) {
     var al = a.limitVal > 0, bl = b.limitVal > 0;
     if (al !== bl) return al ? -1 : 1;
@@ -371,7 +373,7 @@ App.prototype.renderVals = function () {
     var items = cs.cats.filter(function (c) { return (c.group || 'opt') === g; }).sort(byAvail);
     var on = !!(s.openGroups || {})[g];
     var sp = items.reduce(function (a, c) { return a + c.spentVal; }, 0), lim = items.reduce(function (a, c) { return a + (c.limitVal > 0 ? c.limitVal : 0); }, 0);
-    return { title: GT[g], count: String(items.length), items: items, open: on, rot: on ? 90 : 0, border: on ? '#6BB3CE' : 'transparent',
+    return { title: GT[g], count: String(items.length), items: items, open: on, rot: on ? 90 : 0, border: on ? '#5B95FF' : 'transparent',
       sub: 'траты ' + rub(sp) + (lim ? ' из ' + rub(lim) : ''),
       toggle: function () { var og = Object.assign({}, self.state.openGroups); og[g] = !og[g]; self.setState({ openGroups: og }); } };
   });
@@ -391,24 +393,27 @@ App.prototype.renderVals = function () {
       perDay: rub(Math.max(0, st.left) / daysLeft), opsText: plural(st.exp.length, 'операция', 'операции', 'операций'),
       saveRate: st.income > 0 ? Math.round(st.left / st.income * 100) + '%' : '—',
       avgDay: rub(dom ? sumDays / dom : 0), limits: rub(limSum),
-      overCount: overCount ? overCount + ' из ' + cs.cats.filter(function (c) { return c.limitVal > 0; }).length : 'нет', overColor: overCount ? '#A8473C' : '#2E7D5B'
+      overCount: overCount ? overCount + ' из ' + cs.cats.filter(function (c) { return c.limitVal > 0; }).length : 'нет', overColor: overCount ? '#FF8A80' : '#5BD6A0'
     },
     topCats: topCats, groupsCat: groupsCat, helloBtn: s.ready ? 'Начать' : 'Загружаю…', noTop: topCats.length === 0, hasTop: topCats.length > 0, noRecent: s.ops.length === 0, allCats: cs.cats.slice().sort(function (a, b) { return b.spentVal - a.spentVal; }),
     recent: sorted.slice(0, 5).map(view), groups: groups, noOps: groups.length === 0,
     filters: [seg(s.filter, 'all', 'Все', function () { self.setState({ filter: 'all' }); }), seg(s.filter, 'exp', 'Расходы', function () { self.setState({ filter: 'exp' }); }), seg(s.filter, 'inc', 'Доходы', function () { self.setState({ filter: 'inc' }); })],
     types: [seg(s.draft.type, 'exp', 'Расход', function () { self.setDraft('type', 'exp'); schedule(); }), seg(s.draft.type, 'inc', 'Доход', function () { self.setDraft('type', 'inc'); schedule(); })],
-    chips: s.cats.map(function (c) { var on = s.draft.cat === c.name; return { name: c.name, icon: ICON(c.icon), tint: tint(c.icon), pick: function () { self.setDraft('cat', c.name); }, bg: on ? '#D3ECF5' : '#FFFFFF', fg: on ? '#0E3A4C' : '#1D2A30', border: on ? '#6BB3CE' : '#C8D9E1' }; }),
+    chips: s.cats.map(function (c) { var on = s.draft.cat === c.name; return { name: c.name, icon: ICON(c.icon), tint: tint(c.icon), pick: function () { self.setDraft('cat', c.name); }, bg: on ? '#2F6BF0' : 'rgba(255,255,255,.06)', fg: on ? '#FFFFFF' : '#FFFFFF', border: on ? '#5B95FF' : 'rgba(255,255,255,.14)' }; }),
     incomes: cs.inc.map(view), noExtra: cs.inc.length === 0, toast: s.toast,
     days: days, rows: rows, axis: { a: isCur ? dom + ' — сегодня' : String(Math.round(dim / 3)), b: String(Math.round(dim * 2 / 3)), end: String(dim) },
-    tot: { limit: num(limSum), spent: num(st.spent), left: num(limSum - st.spent), leftColor: limSum - st.spent < 0 ? '#A8473C' : '#1D2A30' },
-    months: months,
-    month: { label: monthLabel(sel), genitive: MON_ACC[+sel.slice(5, 7) - 1], isPast: !st.hasData, isCurrent: st.hasData, nextColor: mi === 0 ? '#C5D3D9' : '#2A6F8A',
+    tot: { limit: num(limSum), spent: num(st.spent), left: num(limSum - st.spent), leftColor: limSum - st.spent < 0 ? '#FF8A80' : '#FFFFFF' },
+    months: months, userInitial: (USER_NAME || '?').charAt(0).toUpperCase(), sym: CUR_SYM, showCur: !!s.showCur,
+    curOptions: [['RUB', '₽', 'Рубль'], ['USD', '$', 'Доллар'], ['EUR', '€', 'Евро']].map(function (x) { var on = (s.cur || 'RUB') === x[0];
+      return { sign: x[1], label: x[2], bg: on ? '#2F6BF0' : 'rgba(255,255,255,.06)', border: on ? '#5B95FF' : 'rgba(255,255,255,.12)',
+        pick: function () { self.commit({ cur: x[0], showCur: false }); } }; }),
+    month: { label: monthLabel(sel), genitive: MON_ACC[+sel.slice(5, 7) - 1], isPast: !st.hasData, isCurrent: st.hasData, nextColor: mi === 0 ? '#3A4A78' : '#7EA8FF',
       prev: function () { self.setState({ month: Math.min(11, (self.state.month || 0) + 1) }); },
       next: function () { self.setState({ month: Math.max(0, (self.state.month || 0) - 1) }); },
       toCurrent: function () { self.setState({ month: 0 }); } },
     draft: s.draft, isExp: s.draft.type === 'exp', descPlaceholder: s.draft.type === 'exp' ? 'Например, Пятёрочка' : 'Например, подработка',
-    iconPicker: Object.keys(ICON_LABEL).map(function (k) { var on = (s.catDraft.icon || 'tag') === k; return { url: ICON(k), label: ICON_LABEL[k], bg: on ? '#D6ECF7' : tint(k), border: on ? '#3C88A6' : 'transparent', pick: function () { self.setCatDraft('icon', k); } }; }),
-    groupPick: [['must', 'Обязательная'], ['opt', 'Второстепенная']].map(function (x) { var on = (s.catDraft.group || 'opt') === x[0]; return { label: x[1], bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#1D2A30' : '#5A6A72', pick: function () { self.setCatDraft('group', x[0]); } }; }),
+    iconPicker: Object.keys(ICON_LABEL).map(function (k) { var on = (s.catDraft.icon || 'tag') === k; return { url: ICON(k), label: ICON_LABEL[k], bg: on ? 'rgba(91,149,255,.35)' : tint(k), border: on ? '#5B95FF' : 'transparent', pick: function () { self.setCatDraft('icon', k); } }; }),
+    groupPick: [['must', 'Обязательная'], ['opt', 'Второстепенная']].map(function (x) { var on = (s.catDraft.group || 'opt') === x[0]; return { label: x[1], bg: on ? '#2F6BF0' : 'transparent', fg: on ? '#FFFFFF' : '#9DACCF', pick: function () { self.setCatDraft('group', x[0]); } }; }),
     catDraft: s.catDraft, catEditing: !!s.catDraft.editing, catTitle: s.catDraft.editing ? 'Категория' : 'Новая категория',
     salaryDraft: s.salaryDraft, salarySaved: s.salarySaved, error: s.error,
     on: {
@@ -421,7 +426,8 @@ App.prototype.renderVals = function () {
     },
     save: { op: function () { self.saveOp(); }, salary: function () { self.saveSalary(); }, cat: function () { self.saveCat(); }, delCat: function () { self.deleteCat(); } },
     go: {
-      home: function () { if (!self.state.ready) return; self.go('home'); }, ops: function () { self.go('ops'); }, cats: function () { self.go('cats'); },
+      home: function () { if (!self.state.ready) return; self.go('home'); },
+      toggleCur: function () { self.setState({ showCur: !self.state.showCur }); }, ops: function () { self.go('ops'); }, cats: function () { self.go('cats'); },
       report: function () { self.go('report', { month: 0 }); },
       income: function () { var v = self.salaryFor(monthKey(today())); self.go('income', { salaryDraft: v ? num(v) : '' }); },
       addExp: function () { self.openAdd('exp'); }, addInc: function () { self.openAdd('inc'); },
